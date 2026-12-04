@@ -1,0 +1,1323 @@
+<!DOCTYPE html>
+<html lang="pl" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aquael OptiSet 125 – Dziennik Akwarium</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js dla wykresów trendów parametrów -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            abyss: {
+              950: '#060d13',
+              900: '#0b1620',
+              800: '#112231',
+              700: '#193246',
+            },
+            aqua: {
+              400: '#2dd4bf',
+              500: '#14b8a6',
+              600: '#0d9488',
+            }
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-abyss-950 text-slate-100 font-sans antialiased min-h-screen flex flex-col selection:bg-aqua-500 selection:text-abyss-950">
+
+  <!-- Toast / Powiadomienie (zamiast alert()) -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Modal potwierdzenia (zamiast confirm()) -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div class="bg-abyss-800 border border-abyss-700 rounded-2xl max-w-md w-full p-6 shadow-2xl">
+      <h3 id="confirm-title" class="text-lg font-semibold text-white mb-2">Potwierdzenie</h3>
+      <p id="confirm-message" class="text-slate-300 text-sm mb-6">Czy na pewno chcesz wykonać tę operację?</p>
+      <div class="flex justify-end gap-3">
+        <button id="confirm-cancel" class="px-4 py-2 rounded-xl bg-abyss-700 hover:bg-slate-700 text-slate-200 text-sm font-medium transition">Anuluj</button>
+        <button id="confirm-ok" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-sm font-medium transition">Potwierdź</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Nagłówek aplikacji -->
+  <header class="bg-gradient-to-r from-abyss-900 via-abyss-800 to-emerald-950/70 border-b border-abyss-700/80 sticky top-0 z-30 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div class="flex items-center gap-3.5">
+          <!-- Ikona SVG akwarium -->
+          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-aqua-500 to-emerald-600 flex items-center justify-center shadow-lg shadow-aqua-500/20 shrink-0">
+            <svg class="w-6 h-6 text-abyss-950" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 7c3 0 3-2 6-2s3 2 6 2 3-2 6-2M3 17h18a2 2 0 002-2V7a2 2 0 00-2-2H3a2 2 0 00-2 2v8a2 2 0 002 2zm4-5c1.5-1.5 3.5-1.5 5 0 1.2-1 2.8-1 4 0" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-white">Aquael OptiSet 125</h1>
+              <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-aqua-500/15 text-aqua-400 border border-aqua-500/30">Dziennik Akwarium</span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-400 mt-0.5">125L brutto (~100L netto) • CO₂ (cel: zielony) • Oase EcoFlow 150 • Cel: 24°C</p>
+          </div>
+        </div>
+
+        <!-- Nawigacja zakładek -->
+        <nav class="flex flex-wrap gap-1.5 bg-abyss-950/70 p-1.5 rounded-2xl border border-abyss-700/70">
+          <button onclick="switchTab('dashboard')" id="nav-dashboard" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition flex items-center gap-1.5 bg-aqua-500 text-abyss-950 shadow">
+            <span>📊</span> Pulpit
+          </button>
+          <button onclick="switchTab('params')" id="nav-params" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition flex items-center gap-1.5 text-slate-300 hover:text-white hover:bg-abyss-800">
+            <span>🧪</span> Parametry Wody
+          </button>
+          <button onclick="switchTab('tank')" id="nav-tank" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition flex items-center gap-1.5 text-slate-300 hover:text-white hover:bg-abyss-800">
+            <span>🌿</span> Opis i Obsada
+          </button>
+          <button onclick="switchTab('maintenance')" id="nav-maintenance" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition flex items-center gap-1.5 text-slate-300 hover:text-white hover:bg-abyss-800">
+            <span>💧</span> Podmiany i Pielęgnacja
+          </button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- Główna zawartość -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- ==================== SEKCJA 1: DASHBOARD / PULPIT ==================== -->
+    <section id="tab-dashboard" class="tab-section space-y-6">
+
+      <!-- Górny pasek statusu podmiany i szybkich akcji -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <!-- Karta licznika podmiany wody -->
+        <div class="lg:col-span-2 bg-gradient-to-br from-abyss-800 to-abyss-900 border border-abyss-700 rounded-2xl p-5 shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="space-y-1.5">
+            <div class="flex items-center gap-2">
+              <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-sky-500/15 text-sky-400 text-lg">💧</span>
+              <h2 class="text-base font-semibold text-white">Harmonogram podmiany wody (20L / tydzień)</h2>
+            </div>
+            <p id="water-change-status-text" class="text-sm text-slate-300">Ładowanie statusu podmian...</p>
+            <p id="water-change-last-details" class="text-xs text-slate-400">Ostatnia podmiana: brak wpisów</p>
+          </div>
+          <div class="flex flex-wrap sm:flex-col gap-2 shrink-0">
+            <button onclick="quickWaterChange20L()" class="px-4 py-2.5 rounded-xl bg-aqua-500 hover:bg-aqua-400 text-abyss-950 font-semibold text-sm transition shadow-md shadow-aqua-500/20 flex items-center justify-center gap-2">
+              <span>+</span> Zapisz dzisiejszą podmianę 20L
+            </button>
+            <button onclick="switchTab('params')" class="px-4 py-2 rounded-xl bg-abyss-700 hover:bg-slate-700 text-slate-200 font-medium text-xs transition text-center">
+              + Dodaj nowe pomiary wody
+            </button>
+          </div>
+        </div>
+
+        <!-- Karta szybkiego podsumowania obsady -->
+        <div class="bg-abyss-800 border border-abyss-700 rounded-2xl p-5 shadow-lg flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <h2 class="text-base font-semibold text-white flex items-center gap-2">
+                <span>🐠</span> Stan obsady i zbiornika
+              </h2>
+              <button onclick="switchTab('tank')" class="text-xs text-aqua-400 hover:underline">Edytuj</button>
+            </div>
+            <div id="dashboard-livestock-summary" class="text-sm text-slate-300 space-y-1"></div>
+          </div>
+          <div class="mt-4 pt-3 border-t border-abyss-700/70 flex items-center justify-between text-xs text-slate-400">
+            <span>Indykator CO₂: <strong class="text-emerald-400">Zielony</strong></span>
+            <span>Cel temp.: <strong class="text-aqua-400">24.0 °C</strong></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Kafelki ostatnich parametrów wody -->
+      <div class="bg-abyss-900/90 border border-abyss-700 rounded-2xl p-5 shadow-lg">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-lg font-semibold text-white">Ostatni pomiar parametrów wody</h2>
+            <p id="dashboard-last-test-meta" class="text-xs text-slate-400">Data pomiaru: —</p>
+          </div>
+          <div class="flex items-center gap-3 text-xs">
+            <span class="flex items-center gap-1.5 text-emerald-400"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span> Norma</span>
+            <span class="flex items-center gap-1.5 text-amber-400"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span> Uwaga</span>
+            <span class="flex items-center gap-1.5 text-rose-400"><span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span> Przekroczenie</span>
+          </div>
+        </div>
+
+        <div id="dashboard-params-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
+          <!-- Kafelki generowane dynamicznie przez JS -->
+        </div>
+      </div>
+
+      <!-- Mini podgląd wykresu na dashboardzie -->
+      <div class="bg-abyss-900/90 border border-abyss-700 rounded-2xl p-5 shadow-lg">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-base font-semibold text-white">Trend wybranego parametru w czasie</h2>
+            <p class="text-xs text-slate-400">Przełącz parametr, aby przeanalizować stabilność zbiornika</p>
+          </div>
+          <select id="dashboard-chart-param" onchange="renderDashboardChart()" class="bg-abyss-800 border border-abyss-700 text-slate-100 text-sm rounded-xl px-3 py-2 focus:outline-none focus:border-aqua-500">
+            <option value="no3">NO₃ (Azotany mg/l)</option>
+            <option value="po4">PO₄ (Fosforany mg/l)</option>
+            <option value="k">K (Potas mg/l)</option>
+            <option value="mg">Mg (Magnez mg/l)</option>
+            <option value="fe">Fe (Żelazo mg/l)</option>
+            <option value="ph">pH (Odczyn)</option>
+            <option value="temp">Temperatura (°C)</option>
+            <option value="no2">NO₂ (Azotyny mg/l)</option>
+            <option value="nh4">NH₄ (Amoniak mg/l)</option>
+            <option value="kh">KH (Twardość węglanowa)</option>
+            <option value="gh">GH (Twardość ogólna)</option>
+          </select>
+        </div>
+        <div class="h-60 w-full">
+          <canvas id="dashboardChart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SEKCJA 2: PARAMETRY WODY I HISTORIA ==================== -->
+    <section id="tab-params" class="tab-section hidden space-y-6">
+
+      <!-- Formularz dodawania nowego pomiaru -->
+      <div class="bg-abyss-900 border border-abyss-700 rounded-2xl p-5 sm:p-6 shadow-lg">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h2 class="text-lg font-semibold text-white">Dodaj nowy pomiar wody</h2>
+            <p class="text-xs text-slate-400">Wpisz tylko te parametry, które dzisiaj mierzyłeś – puste pola zostaną zapisane jako „—”.</p>
+          </div>
+          <button type="button" onclick="fillLastValuesToForm()" class="px-3 py-1.5 rounded-xl bg-abyss-800 hover:bg-abyss-700 border border-abyss-700 text-xs text-aqua-400 transition">
+            Podpowiedz z ostatniego testu
+          </button>
+        </div>
+
+        <form id="param-form" onsubmit="handleAddMeasurement(event)" class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1">Data pomiaru *</label>
+              <input type="date" id="input-date" required class="w-full bg-abyss-800 border border-abyss-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-aqua-500" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-medium text-slate-300 mb-1">Notatka / Kontekst (opcjonalnie)</label>
+              <input type="text" id="input-note" placeholder="np. Przed podmianą 20L, po podaniu Dr. Fish 15 ml, testy K i Mg..." class="w-full bg-abyss-800 border border-abyss-700 rounded-xl px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-aqua-500" />
+            </div>
+          </div>
+
+          <!-- Podstawowe i azotowe -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-3 pt-2">
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Temp (°C)</label>
+              <input type="number" step="0.1" id="input-temp" placeholder="24.0" class="w-full bg-abyss-800 border border-abyss-700 rounded-xl px-3 py-2 text-sm text-white focus:border-aqua-500 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">pH</label>
+              <input type="number" step="0.05" id="input-ph" placeholder="7.2" class="w-full bg-abyss-800 border border-abyss-700 rounded-xl px-3 py-2 text-sm text-white focus:border-aqua-500 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">KH (°n)</label>
+              <input type="number" step="0.5" id="input-kh" placeholder="8" class="w-full bg-abyss-800 border border-abyss-700 rounded-xl px-3 py-2 text-sm text-white focus:border-aqua-500 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">GH (°n)</label>
+              <input type="number" step="0.5" id="input-gh" placeholder="9" class="w-full bg-abyss-800 border border-abyss-700 rounded-xl px-3 py-2 text-sm text-white focus:border-aqua-500 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">NH₄ (mg/l)</label>
+              <input type="number" step="0.01" id="input-nh4" placeholder="0.05" class="w-full bg-abyss-800 border border-abyss-700 rounded-xl px-3 py-2 text-sm text-white focus:border-aqua-500 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">NO₂ (mg/l)</label>
+              <input type="number" step="0.01" id="input-no2" placeholder="0.01" class="w-full bg-abyss-800 border border-abyss-700 rounded-xl px-3 py-2 text-sm text-white focus:border-aqua-500 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">NO₃ (mg/l)</label>
+              <input type="number" step="0.5" id="input-no3" placeholder="10" class="w-full bg-abyss-800 border border-abyss-700 rounded-xl px-3 py-2 text-sm text-white focus:border-aqua-500 focus:outline-none" />
+            </div>
+          </div>
+
+          <!-- Makro i Mikro -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-3">
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">PO₄ (mg/l)</label>
+              <input type="number" step="0.05" id="input-po4" placeholder="0.5" class="w-full bg-abyss-800 border border-abyss-700 rounded-xl px-3 py-2 text-sm text-white focus:border-aqua-500 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Fe (mg/l)</label>
+              <input type="number" step="0.05" id="input-fe" placeholder="0.1" class="w-full bg-abyss-800 border border-abyss-700 rounded-xl px-3 py-2 text-sm text-white focus:border-aqua-500 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">K (mg/l)</label>
+              <input type="number" step="1" id="input-k" placeholder="15" class="w-full bg-abyss-800 border border-abyss-700 rounded-xl px-3 py-2 text-sm text-white focus:border-aqua-500 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Mg (mg/l)</label>
+              <input type="number" step="1" id="input-mg" placeholder="8" class="w-full bg-abyss-800 border border-abyss-700 rounded-xl px-3 py-2 text-sm text-white focus:border-aqua-500 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">O₂ (mg/l)</label>
+              <input type="number" step="0.5" id="input-o2" placeholder="8" class="w-full bg-abyss-800 border border-abyss-700 rounded-xl px-3 py-2 text-sm text-white focus:border-aqua-500 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Cu (mg/l)</label>
+              <input type="number" step="0.01" id="input-cu" placeholder="0.0" class="w-full bg-abyss-800 border border-abyss-700 rounded-xl px-3 py-2 text-sm text-white focus:border-aqua-500 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">SiO₂ (mg/l)</label>
+              <input type="number" step="0.1" id="input-sio2" placeholder="0.4" class="w-full bg-abyss-800 border border-abyss-700 rounded-xl px-3 py-2 text-sm text-white focus:border-aqua-500 focus:outline-none" />
+            </div>
+          </div>
+
+          <div class="flex justify-end pt-2">
+            <button type="submit" class="px-6 py-2.5 rounded-xl bg-aqua-500 hover:bg-aqua-400 text-abyss-950 font-semibold text-sm transition shadow-lg shadow-aqua-500/20">
+              Zapisz pomiar do historii
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Wykres w sekcji Parametrów -->
+      <div class="bg-abyss-900 border border-abyss-700 rounded-2xl p-5 shadow-lg">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div>
+            <h3 class="text-base font-semibold text-white">Wykres zmian parametru</h3>
+            <p class="text-xs text-slate-400">Wybierz parametr z listy, aby zobaczyć przebieg w czasie</p>
+          </div>
+          <select id="params-chart-select" onchange="renderParamsChart()" class="bg-abyss-800 border border-abyss-700 text-slate-100 text-sm rounded-xl px-3 py-2 focus:outline-none focus:border-aqua-500">
+            <option value="no3">NO₃ (Azotany mg/l)</option>
+            <option value="po4">PO₄ (Fosforany mg/l)</option>
+            <option value="k">K (Potas mg/l)</option>
+            <option value="mg">Mg (Magnez mg/l)</option>
+            <option value="fe">Fe (Żelazo mg/l)</option>
+            <option value="ph">pH (Odczyn)</option>
+            <option value="temp">Temperatura (°C)</option>
+            <option value="no2">NO₂ (Azotyny mg/l)</option>
+            <option value="nh4">NH₄ (Amoniak mg/l)</option>
+            <option value="kh">KH (Twardość węglanowa)</option>
+            <option value="gh">GH (Twardość ogólna)</option>
+            <option value="o2">O₂ (Tlen mg/l)</option>
+            <option value="sio2">SiO₂ (Krzemiany mg/l)</option>
+          </select>
+        </div>
+        <div class="h-64 w-full">
+          <canvas id="paramsChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Tabela historii pomiarów -->
+      <div class="bg-abyss-900 border border-abyss-700 rounded-2xl p-5 shadow-lg space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="text-lg font-semibold text-white">Historia wszystkich pomiarów</h3>
+            <p class="text-xs text-slate-400">Wartości odbiegające od normy są automatycznie podświetlane kolorem</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <input type="text" id="table-search" oninput="renderMeasurementsTable()" placeholder="Szukaj po dacie lub notatce..." class="bg-abyss-800 border border-abyss-700 rounded-xl px-3 py-2 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-aqua-500" />
+            <label class="flex items-center gap-1.5 text-xs text-slate-300 bg-abyss-800 border border-abyss-700 px-3 py-2 rounded-xl cursor-pointer">
+              <input type="checkbox" id="filter-alerts-only" onchange="renderMeasurementsTable()" class="rounded text-aqua-500 focus:ring-0 bg-abyss-900 border-abyss-600" />
+              <span>Tylko z uwagami/przekroczeniami</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto rounded-xl border border-abyss-700/80">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm whitespace-nowrap">
+            <thead>
+              <tr class="bg-abyss-800 text-slate-300 border-b border-abyss-700">
+                <th class="py-3 px-3 font-semibold">Data</th>
+                <th class="py-3 px-2.5 font-semibold">Temp</th>
+                <th class="py-3 px-2.5 font-semibold">pH</th>
+                <th class="py-3 px-2.5 font-semibold">KH</th>
+                <th class="py-3 px-2.5 font-semibold">GH</th>
+                <th class="py-3 px-2.5 font-semibold">NH₄</th>
+                <th class="py-3 px-2.5 font-semibold">NO₂</th>
+                <th class="py-3 px-2.5 font-semibold">NO₃</th>
+                <th class="py-3 px-2.5 font-semibold">PO₄</th>
+                <th class="py-3 px-2.5 font-semibold">Fe</th>
+                <th class="py-3 px-2.5 font-semibold">K</th>
+                <th class="py-3 px-2.5 font-semibold">Mg</th>
+                <th class="py-3 px-2.5 font-semibold">O₂</th>
+                <th class="py-3 px-2.5 font-semibold">Cu</th>
+                <th class="py-3 px-2.5 font-semibold">SiO₂</th>
+                <th class="py-3 px-3 font-semibold">Notatka</th>
+                <th class="py-3 px-3 font-semibold text-right">Akcja</th>
+              </tr>
+            </thead>
+            <tbody id="measurements-tbody" class="divide-y divide-abyss-800">
+              <!-- Wiersze generowane dynamicznie -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SEKCJA 3: OPIS I OBSADA ZBIORNIKA ==================== -->
+    <section id="tab-tank" class="tab-section hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+        <!-- Karta techniczna zbiornika (edytowalna) -->
+        <div class="bg-abyss-900 border border-abyss-700 rounded-2xl p-5 shadow-lg space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-lg font-semibold text-white flex items-center gap-2">
+              <span>⚙️</span> Specyfikacja Techniczna
+            </h2>
+            <button onclick="toggleEditSpecs()" id="btn-edit-specs" class="px-3 py-1.5 rounded-xl bg-abyss-800 hover:bg-abyss-700 border border-abyss-700 text-xs text-aqua-400 font-medium transition">
+              Edytuj opis
+            </button>
+          </div>
+
+          <div id="specs-view" class="space-y-3 text-sm">
+            <!-- Renderowane dynamicznie -->
+          </div>
+
+          <form id="specs-edit-form" onsubmit="saveSpecs(event)" class="hidden space-y-3 text-sm">
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Zbiornik i wymiary</label>
+              <input type="text" id="spec-tank" class="w-full bg-abyss-800 border border-abyss-700 rounded-xl px-3 py-2 text-white" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Podłoże i aranżacja</label>
+              <input type="text" id="spec-substrate" class="w-full bg-abyss-800 border border-abyss-700 rounded-xl px-3 py-2 text-white" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Filtracja i media</label>
+              <input type="text" id="spec-filter" class="w-full bg-abyss-800 border border-abyss-700 rounded-xl px-3 py-2 text-white" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Oświetlenie</label>
+              <input type="text" id="spec-light" class="w-full bg-abyss-800 border border-abyss-700 rounded-xl px-3 py-2 text-white" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">System CO₂</label>
+              <input type="text" id="spec-co2" class="w-full bg-abyss-800 border border-abyss-700 rounded-xl px-3 py-2 text-white" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Temperatura docelowa</label>
+              <input type="text" id="spec-temp" class="w-full bg-abyss-800 border border-abyss-700 rounded-xl px-3 py-2 text-white" />
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" onclick="toggleEditSpecs()" class="px-3 py-1.5 rounded-xl bg-abyss-800 text-slate-300 text-xs">Anuluj</button>
+              <button type="submit" class="px-4 py-1.5 rounded-xl bg-aqua-500 text-abyss-950 font-semibold text-xs">Zapisz</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Aktualna obsada (Ryby, Krewetki, Ślimaki) -->
+        <div class="bg-abyss-900 border border-abyss-700 rounded-2xl p-5 shadow-lg flex flex-col justify-between space-y-4">
+          <div class="space-y-4">
+            <div class="flex items-center justify-between">
+              <h2 class="text-lg font-semibold text-white flex items-center gap-2">
+                <span>🐟</span> Obsada Zbiornika
+              </h2>
+              <span id="total-livestock-badge" class="px-2.5 py-1 rounded-full bg-aqua-500/15 text-aqua-400 text-xs font-semibold">0 szt.</span>
+            </div>
+
+            <div id="livestock-list" class="space-y-2.5">
+              <!-- Lista obsady generowana dynamicznie -->
+            </div>
+          </div>
+
+          <!-- Formularz dodawania nowego gatunku -->
+          <form onsubmit="addLivestock(event)" class="pt-4 border-t border-abyss-800 space-y-2.5">
+            <p class="text-xs font-medium text-slate-300">Dodaj gatunek lub planowaną obsadę:</p>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <input type="text" id="new-fish-name" required placeholder="Nazwa gatunku..." class="sm:col-span-2 bg-abyss-800 border border-abyss-700 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-aqua-500 focus:outline-none" />
+              <input type="number" id="new-fish-count" min="0" value="1" required placeholder="Ilość" class="bg-abyss-800 border border-abyss-700 rounded-xl px-3 py-2 text-xs text-white focus:border-aqua-500 focus:outline-none" />
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <select id="new-fish-status" class="bg-abyss-800 border border-abyss-700 rounded-xl px-3 py-2 text-xs text-slate-200 focus:border-aqua-500 focus:outline-none">
+                <option value="active">W akwarium</option>
+                <option value="planned">Planowane</option>
+              </select>
+              <button type="submit" class="px-4 py-2 rounded-xl bg-aqua-500 hover:bg-aqua-400 text-abyss-950 font-semibold text-xs transition">
+                + Dodaj do obsady
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Roślinność -->
+        <div class="bg-abyss-900 border border-abyss-700 rounded-2xl p-5 shadow-lg flex flex-col justify-between space-y-4">
+          <div class="space-y-4">
+            <div class="flex items-center justify-between">
+              <h2 class="text-lg font-semibold text-white flex items-center gap-2">
+                <span>🌱</span> Roślinność
+              </h2>
+              <span id="plants-count-badge" class="px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-400 text-xs font-semibold">0 gat.</span>
+            </div>
+
+            <div id="plants-list" class="space-y-2">
+              <!-- Lista roślin generowana dynamicznie -->
+            </div>
+          </div>
+
+          <form onsubmit="addPlant(event)" class="pt-4 border-t border-abyss-800 space-y-2.5">
+            <p class="text-xs font-medium text-slate-300">Dodaj roślinę do spisu:</p>
+            <div class="flex gap-2">
+              <input type="text" id="new-plant-name" required placeholder="np. Anubias barteri var. nana..." class="flex-1 bg-abyss-800 border border-abyss-700 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-aqua-500 focus:outline-none" />
+              <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-abyss-950 font-semibold text-xs transition shrink-0">
+                + Dodaj
+              </button>
+            </div>
+          </form>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ==================== SEKCJA 4: DZIENNIK PODMIAN I PIELĘGNACJI ==================== -->
+    <section id="tab-maintenance" class="tab-section hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+        <!-- Formularz dodawania wpisu pielęgnacyjnego -->
+        <div class="bg-abyss-900 border border-abyss-700 rounded-2xl p-5 shadow-lg h-fit">
+          <h2 class="text-lg font-semibold text-white mb-1">Nowy wpis podmiany / zabiegu</h2>
+          <p class="text-xs text-slate-400 mb-4">Zapisuj podmiany wody, dawkowanie preparatów (np. Dr. Fish) czy czyszczenie filtra.</p>
+
+          <form onsubmit="handleAddMaintenance(event)" class="space-y-3.5">
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1">Data zabiegu *</label>
+              <input type="date" id="maint-date" required class="w-full bg-abyss-800 border border-abyss-700 rounded-xl px-3 py-2 text-sm text-white focus:border-aqua-500 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1">Podmiana wody (w litrach, wpisz 0 jeśli sam zabieg)</label>
+              <input type="number" id="maint-liters" value="20" min="0" max="125" step="1" required class="w-full bg-abyss-800 border border-abyss-700 rounded-xl px-3 py-2 text-sm text-white focus:border-aqua-500 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1">Podane preparaty / nawozy</label>
+              <input type="text" id="maint-supplements" placeholder="np. INVITAL Dr. Fish 15 ml, szyszki olchy..." class="w-full bg-abyss-800 border border-abyss-700 rounded-xl px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-aqua-500 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1">Uwagi / obserwacje</label>
+              <textarea id="maint-notes" rows="3" placeholder="np. Odmulanie z wierzchu bazaltu, płukanie gąbki w wodzie z akwarium..." class="w-full bg-abyss-800 border border-abyss-700 rounded-xl px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-aqua-500 focus:outline-none"></textarea>
+            </div>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-aqua-500 hover:bg-aqua-400 text-abyss-950 font-semibold text-sm transition shadow-lg shadow-aqua-500/20">
+              Zapisz w dzienniku
+            </button>
+          </form>
+        </div>
+
+        <!-- Historia podmian i pielęgnacji -->
+        <div class="lg:col-span-2 bg-abyss-900 border border-abyss-700 rounded-2xl p-5 shadow-lg space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-lg font-semibold text-white">Historia podmian wody i pielęgnacji</h2>
+              <p class="text-xs text-slate-400">Wszystkie zapisane zabiegi chronologicznie od najnowszych</p>
+            </div>
+          </div>
+
+          <div id="maintenance-list" class="space-y-3">
+            <!-- Wpisy generowane dynamicznie -->
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Stopka z eksportem / importem JSON -->
+  <footer class="bg-abyss-900 border-t border-abyss-800 mt-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="text-xs text-slate-400 text-center sm:text-left">
+        Publiczny dziennik akwarium. Właściciel zatwierdza wpisy przyciskiem „Opublikuj zmiany”. (<code class="text-slate-300">localStorage</code>). Rób okresową kopię zapasową pliku JSON.
+      </div>
+      <div class="flex flex-wrap items-center justify-center gap-2.5">
+        <button onclick="exportDataJSON()" class="px-3.5 py-2 rounded-xl bg-abyss-800 hover:bg-abyss-700 border border-abyss-700 text-xs font-medium text-aqua-400 transition flex items-center gap-1.5">
+          <span>⬇️</span> Eksportuj dane (JSON)
+        </button>
+        <label class="px-3.5 py-2 rounded-xl bg-abyss-800 hover:bg-abyss-700 border border-abyss-700 text-xs font-medium text-emerald-400 transition flex items-center gap-1.5 cursor-pointer">
+          <span>⬆️</span> Importuj dane (JSON)
+          <input type="file" id="import-json-input" accept=".json" onchange="importDataJSON(event)" class="hidden" />
+        </label>
+        <button onclick="resetToDefaults()" class="px-3 py-2 rounded-xl bg-abyss-800 hover:bg-rose-950/60 border border-abyss-700 hover:border-rose-800 text-xs text-slate-400 hover:text-rose-300 transition">
+          Przywróć domyślne
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Logika aplikacji -->
+  <script>
+    const STORAGE_KEY = 'aquael_optiset_125_data_v1';
+
+    // Definicje parametrów i progów oceny dla zbiornika roślinnego towarzyskiego
+    const PARAM_META = {
+      temp: { label: 'Temperatura', short: 'Temp', unit: '°C', evaluate: (v) => (v >= 23 && v <= 25.5) ? 'ok' : (v >= 22 && v <= 27 ? 'warn' : 'bad'), ideal: '23.5–25.0 °C' },
+      ph:   { label: 'Odczyn pH', short: 'pH', unit: '', evaluate: (v) => (v >= 6.6 && v <= 7.4) ? 'ok' : (v >= 6.2 && v <= 7.8 ? 'warn' : 'bad'), ideal: '6.8–7.3' },
+      kh:   { label: 'Twardość węglanowa', short: 'KH', unit: '°n', evaluate: (v) => (v >= 4 && v <= 10) ? 'ok' : 'warn', ideal: '4–9 °n' },
+      gh:   { label: 'Twardość ogólna', short: 'GH', unit: '°n', evaluate: (v) => (v >= 5 && v <= 12) ? 'ok' : 'warn', ideal: '6–11 °n' },
+      nh4:  { label: 'Amoniak / Amon', short: 'NH₄', unit: 'mg/l', evaluate: (v) => v <= 0.05 ? 'ok' : (v <= 0.1 ? 'warn' : 'bad'), ideal: '≤ 0.05 mg/l' },
+      no2:  { label: 'Azotyny', short: 'NO₂', unit: 'mg/l', evaluate: (v) => v <= 0.02 ? 'ok' : (v <= 0.05 ? 'warn' : 'bad'), ideal: '≤ 0.02 mg/l' },
+      no3:  { label: 'Azotany', short: 'NO₃', unit: 'mg/l', evaluate: (v) => (v >= 5 && v <= 25) ? 'ok' : (v <= 40 ? 'warn' : 'bad'), ideal: '5–20 mg/l' },
+      po4:  { label: 'Fosforany', short: 'PO₄', unit: 'mg/l', evaluate: (v) => (v >= 0.2 && v <= 1.5) ? 'ok' : (v <= 2.5 ? 'warn' : 'bad'), ideal: '0.3–1.2 mg/l' },
+      fe:   { label: 'Żelazo', short: 'Fe', unit: 'mg/l', evaluate: (v) => (v >= 0.05 && v <= 0.3) ? 'ok' : (v <= 0.5 ? 'warn' : 'bad'), ideal: '0.05–0.25 mg/l' },
+      k:    { label: 'Potas', short: 'K', unit: 'mg/l', evaluate: (v) => (v >= 10 && v <= 25) ? 'ok' : (v >= 5 && v <= 35 ? 'warn' : 'bad'), ideal: '10–20 mg/l' },
+      mg:   { label: 'Magnez', short: 'Mg', unit: 'mg/l', evaluate: (v) => (v >= 4 && v <= 12) ? 'ok' : 'warn', ideal: '5–10 mg/l' },
+      o2:   { label: 'Tlen rozpuszczony', short: 'O₂', unit: 'mg/l', evaluate: (v) => v >= 6 ? 'ok' : (v >= 4 ? 'warn' : 'bad'), ideal: '≥ 6 mg/l' },
+      cu:   { label: 'Miedź', short: 'Cu', unit: 'mg/l', evaluate: (v) => v <= 0.02 ? 'ok' : 'bad', ideal: '0.00 mg/l' },
+      sio2: { label: 'Krzemiany', short: 'SiO₂', unit: 'mg/l', evaluate: (v) => v <= 1.0 ? 'ok' : (v <= 2.0 ? 'warn' : 'bad'), ideal: '< 1.0 mg/l' }
+    };
+
+    const DASHBOARD_KEYS = ['temp', 'ph', 'kh', 'gh', 'nh4', 'no2', 'no3', 'po4', 'fe', 'k', 'mg', 'o2'];
+
+    // Domyślne dane startowe dopasowane dokładnie do Twojego zbiornika
+    function getDefaultData() {
+      return {
+        specs: {
+          tank: 'Aquael OptiSet 125 (125L brutto / ~100L netto, 81×36×51 cm)',
+          substrate: 'Czarny bazalt + korzeń naturalny i kamienie Seiryu',
+          filter: 'Oase EcoFlow 150 (gąbki + ceramika biologiczna)',
+          light: 'Aquael Leddy Tube D&N (zazębione tryby świecenia)',
+          co2: 'Butla wysokociśnieniowa CO₂ z indykatorem (cel: zielony)',
+          temp: '24.0 °C (obniżona dla stabilizacji biologii)'
+        },
+        livestock: [
+          { id: 1, name: 'Zwinnik czerwonousty (Rodostomus)', count: 11, status: 'active' },
+          { id: 2, name: 'Neon czerwony', count: 3, status: 'active' },
+          { id: 3, name: 'Otosek przyujściowy', count: 6, status: 'active' },
+          { id: 4, name: 'Krewetka Amano (Caridina japonica)', count: 5, status: 'active' },
+          { id: 5, name: 'Ślimaki Neritina (Helmet, Corona, Zebra)', count: 4, status: 'active' },
+          { id: 6, name: 'Modrook słoneczny (Pseudomugil furcatus)', count: 9, status: 'planned' }
+        ],
+        plants: [
+          { id: 1, name: 'Ludwigia repens / palustris' },
+          { id: 2, name: 'Limnophila sessiliflora' },
+          { id: 3, name: 'Microsorum pteropus (na korzeniu)' }
+        ],
+        measurements: [
+          {
+            id: 1700000001,
+            date: '2026-12-03',
+            temp: 24.0,
+            ph: 7.2,
+            kh: 8,
+            gh: 9,
+            nh4: 0.05,
+            no2: 0.01,
+            no3: null,
+            po4: null,
+            fe: null,
+            k: null,
+            mg: null,
+            o2: null,
+            cu: null,
+            sio2: null,
+            note: 'Pomiar bazowy po ustabilizowaniu temp. na 24°C (oczekiwanie na testy K i Mg)'
+          }
+        ],
+        maintenance: [
+          {
+            id: 1700000101,
+            date: '2026-11-29',
+            liters: 20,
+            supplements: 'Woda surowa sprzed zmiękczacza (wyrównana do temp. zbiornika)',
+            notes: 'Cotygodniowa podmiana 20L (2 wiadra)'
+          }
+        ]
+      };
+    }
+
+    let appData = getDefaultData();
+    let dashboardChartInstance = null;
+    let paramsChartInstance = null;
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return getDefaultData();
+        const parsed = JSON.parse(raw);
+        return { ...getDefaultData(), ...parsed };
+      } catch (e) {
+        console.error('Błąd odczytu localStorage:', e);
+        return getDefaultData();
+      }
+    }
+
+    function saveData() {
+      window.dispatchEvent(new Event('journal-changed'));
+    }
+
+    // Powiadomienia Toast
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = type === 'error'
+        ? 'bg-rose-950/95 border-rose-600 text-rose-100'
+        : 'bg-abyss-800/95 border-aqua-500 text-slate-100';
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-xl text-sm flex items-center gap-2.5 transition-all duration-300 ${colors}`;
+      toast.innerHTML = `<span>${type === 'error' ? '⚠️' : '✅'}</span><span>${message}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    // Własny modal potwierdzenia
+    function openConfirmModal(title, message, onConfirm) {
+      const modal = document.getElementById('confirm-modal');
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      const btnOk = document.getElementById('confirm-ok');
+      const btnCancel = document.getElementById('confirm-cancel');
+
+      const cleanup = () => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        btnOk.onclick = null;
+        btnCancel.onclick = null;
+      };
+
+      btnCancel.onclick = cleanup;
+      btnOk.onclick = () => {
+        cleanup();
+        onConfirm();
+      };
+    }
+
+    // Przełączanie zakładek
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
+      document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('bg-aqua-500', 'text-abyss-950', 'shadow');
+        btn.classList.add('text-slate-300', 'hover:text-white', 'hover:bg-abyss-800');
+      });
+
+      const activeBtn = document.getElementById(`nav-${tabName}`);
+      activeBtn.classList.add('bg-aqua-500', 'text-abyss-950', 'shadow');
+      activeBtn.classList.remove('text-slate-300', 'hover:text-white', 'hover:bg-abyss-800');
+
+      if (tabName === 'dashboard') {
+        renderDashboard();
+      } else if (tabName === 'params') {
+        renderMeasurementsTable();
+        renderParamsChart();
+      } else if (tabName === 'tank') {
+        renderTankDetails();
+      } else if (tabName === 'maintenance') {
+        renderMaintenanceList();
+      }
+    }
+
+    // Sortowanie pomiarów od najnowszych
+    function getSortedMeasurements() {
+      return [...appData.measurements].sort((a, b) => {
+        if (b.date !== a.date) return b.date.localeCompare(a.date);
+        return b.id - a.id;
+      });
+    }
+
+    // Sortowanie podmian od najnowszych
+    function getSortedMaintenance() {
+      return [...appData.maintenance].sort((a, b) => {
+        if (b.date !== a.date) return b.date.localeCompare(a.date);
+        return b.id - a.id;
+      });
+    }
+
+    // ==================== RENDEROWANIE DASHBOARDU ====================
+    function renderDashboard() {
+      // 1. Status podmian wody
+      const waterChanges = getSortedMaintenance().filter(m => Number(m.liters) > 0);
+      const statusText = document.getElementById('water-change-status-text');
+      const lastDetails = document.getElementById('water-change-last-details');
+
+      if (waterChanges.length === 0) {
+        statusText.innerHTML = `<span class="text-amber-400 font-medium">Brak zapisanych podmian wody.</span> Zaplanuj pierwszą podmianę 20L.`;
+        lastDetails.textContent = 'Kliknij przycisk obok po wykonaniu podmiany.';
+      } else {
+        const last = waterChanges[0];
+        const lastDate = new Date(last.date + 'T00:00:00');
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const diffDays = Math.floor((today - lastDate) / (1000 * 60 * 60 * 24));
+
+        if (diffDays <= 0) {
+          statusText.innerHTML = `<span class="text-emerald-400 font-semibold">Podmiana wykonana dzisiaj!</span> Kolejna za 7 dni.`;
+        } else if (diffDays < 6) {
+          statusText.innerHTML = `Od ostatniej podmiany minęło <strong class="text-aqua-400">${diffDays} dni</strong>. Następna za <strong>${7 - diffDays} dni</strong>.`;
+        } else if (diffDays === 6 || diffDays === 7) {
+          statusText.innerHTML = `<span class="text-amber-400 font-semibold">Czas na cotygodniową podmianę 20L!</span> (Minęło ${diffDays} dni)`;
+        } else {
+          statusText.innerHTML = `<span class="text-rose-400 font-semibold">Zaległa podmiana wody!</span> Minęło już <strong>${diffDays} dni</strong> od ostatniej podmiany.`;
+        }
+        lastDetails.textContent = `Ostatnia podmiana: ${last.date} (${last.liters}L) ${last.supplements ? '• ' + last.supplements : ''}`;
+      }
+
+      // 2. Podsumowanie obsady na pulpicie
+      const activeFish = appData.livestock.filter(l => l.status === 'active');
+      const plannedFish = appData.livestock.filter(l => l.status === 'planned');
+      const summaryEl = document.getElementById('dashboard-livestock-summary');
+      summaryEl.innerHTML = activeFish.map(item =>
+        `<div class="flex justify-between text-xs sm:text-sm">
+          <span class="text-slate-300 truncate pr-2">${item.name}</span>
+          <span class="font-semibold text-white shrink-0">${item.count} szt.</span>
+        </div>`
+      ).join('') + (plannedFish.length ? `<div class="pt-1.5 mt-1.5 border-t border-abyss-700/60 text-xs text-aqua-400">Planowane: ${plannedFish.map(p => `${p.name} (${p.count} szt.)`).join(', ')}</div>` : '');
+
+      // 3. Kafelki ostatnich parametrów
+      const sorted = getSortedMeasurements();
+      const latest = sorted[0] || null;
+      const metaEl = document.getElementById('dashboard-last-test-meta');
+      const gridEl = document.getElementById('dashboard-params-grid');
+
+      if (!latest) {
+        metaEl.textContent = 'Brak zapisanych pomiarów.';
+        gridEl.innerHTML = '<p class="col-span-full text-sm text-slate-400">Dodaj pierwszy pomiar w zakładce „Parametry Wody”.</p>';
+      } else {
+        metaEl.textContent = `Data pomiaru: ${latest.date}${latest.note ? ' • ' + latest.note : ''}`;
+        gridEl.innerHTML = DASHBOARD_KEYS.map(key => {
+          const meta = PARAM_META[key];
+          const val = latest[key];
+          const hasVal = val !== null && val !== undefined && val !== '';
+          let status = 'none';
+          if (hasVal) status = meta.evaluate(Number(val));
+
+          const borderClass = status === 'ok'
+            ? 'border-emerald-500/40 bg-emerald-950/20'
+            : status === 'warn'
+              ? 'border-amber-500/50 bg-amber-950/25'
+              : status === 'bad'
+                ? 'border-rose-500/60 bg-rose-950/30'
+                : 'border-abyss-700/80 bg-abyss-800/50';
+
+          const dotClass = status === 'ok'
+            ? 'bg-emerald-400'
+            : status === 'warn'
+              ? 'bg-amber-400'
+              : status === 'bad'
+                ? 'bg-rose-400'
+                : 'bg-slate-600';
+
+          return `
+            <div class="rounded-xl border p-3.5 transition ${borderClass}">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-xs font-semibold text-slate-300">${meta.short}</span>
+                <span class="w-2 h-2 rounded-full ${dotClass}" title="Norma: ${meta.ideal}"></span>
+              </div>
+              <div class="text-lg sm:text-xl font-bold text-white">
+                ${hasVal ? val : '—'} <span class="text-xs font-normal text-slate-400">${hasVal ? meta.unit : ''}</span>
+              </div>
+              <div class="text-[11px] text-slate-400 mt-1 truncate">Cel: ${meta.ideal}</div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      renderDashboardChart();
+    }
+
+    // Szybki przycisk zapisu podmiany 20L z pulpitu
+    function quickWaterChange20L() {
+      const todayStr = new Date().toISOString().split('T')[0];
+      appData.maintenance.push({
+        id: Date.now(),
+        date: todayStr,
+        liters: 20,
+        supplements: 'INVITAL Dr. Fish (opcjonalnie)',
+        notes: 'Szybki zapis cotygodniowej podmiany 20L z pulpitu'
+      });
+      saveData();
+      renderDashboard();
+      showToast('Zapisano dzisiejszą podmianę 20L!');
+    }
+
+    // ==================== WYKRESY (CHART.JS) ====================
+    function buildChart(canvasId, paramKey, existingChart) {
+      const ctx = document.getElementById(canvasId);
+      if (!ctx) return null;
+      if (existingChart) existingChart.destroy();
+
+      const chronological = [...appData.measurements]
+        .filter(m => m[paramKey] !== null && m[paramKey] !== undefined && m[paramKey] !== '')
+        .sort((a, b) => a.date.localeCompare(b.date) || a.id - b.id);
+
+      const meta = PARAM_META[paramKey];
+      const labels = chronological.map(m => m.date);
+      const dataPoints = chronological.map(m => Number(m[paramKey]));
+
+      return new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: labels.length ? labels : ['Brak danych'],
+          datasets: [{
+            label: `${meta.label} (${meta.unit || meta.short})`,
+            data: dataPoints.length ? dataPoints : [0],
+            borderColor: '#2dd4bf',
+            backgroundColor: 'rgba(45, 212, 191, 0.15)',
+            borderWidth: 2.5,
+            pointBackgroundColor: '#14b8a6',
+            pointBorderColor: '#060d13',
+            pointRadius: 5,
+            pointHoverRadius: 7,
+            tension: 0.3,
+            fill: true
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              labels: { color: '#cbd5e1', font: { family: 'Inter', size: 12 } }
+            },
+            tooltip: {
+              backgroundColor: '#0b1620',
+              borderColor: '#193246',
+              borderWidth: 1,
+              titleColor: '#fff',
+              bodyColor: '#2dd4bf'
+            }
+          },
+          scales: {
+            x: {
+              ticks: { color: '#94a3b8', font: { size: 11 } },
+              grid: { color: 'rgba(25, 50, 70, 0.4)' }
+            },
+            y: {
+              ticks: { color: '#94a3b8', font: { size: 11 } },
+              grid: { color: 'rgba(25, 50, 70, 0.4)' }
+            }
+          }
+        }
+      });
+    }
+
+    function renderDashboardChart() {
+      const key = document.getElementById('dashboard-chart-param').value;
+      dashboardChartInstance = buildChart('dashboardChart', key, dashboardChartInstance);
+    }
+
+    function renderParamsChart() {
+      const key = document.getElementById('params-chart-select').value;
+      paramsChartInstance = buildChart('paramsChart', key, paramsChartInstance);
+    }
+
+    // ==================== POMIARY WODY (FORMULARZ + TABELA) ====================
+    function parseOptionalNum(id) {
+      const raw = document.getElementById(id).value.trim();
+      if (raw === '') return null;
+      const num = parseFloat(raw);
+      return isNaN(num) ? null : num;
+    }
+
+    function fillLastValuesToForm() {
+      const sorted = getSortedMeasurements();
+      if (!sorted.length) {
+        showToast('Brak wcześniejszych pomiarów do podpowiedzi.', 'error');
+        return;
+      }
+      const last = sorted[0];
+      Object.keys(PARAM_META).forEach(key => {
+        const el = document.getElementById(`input-${key}`);
+        if (el && last[key] !== null && last[key] !== undefined) {
+          el.value = last[key];
+        }
+      });
+      showToast('Wczytano wartości z ostatniego pomiaru – zaktualizuj zmienione wyniki.');
+    }
+
+    function handleAddMeasurement(event) {
+      event.preventDefault();
+      const date = document.getElementById('input-date').value;
+      if (!date) return;
+
+      const entry = {
+        id: Date.now(),
+        date,
+        note: document.getElementById('input-note').value.trim(),
+        temp: parseOptionalNum('input-temp'),
+        ph: parseOptionalNum('input-ph'),
+        kh: parseOptionalNum('input-kh'),
+        gh: parseOptionalNum('input-gh'),
+        nh4: parseOptionalNum('input-nh4'),
+        no2: parseOptionalNum('input-no2'),
+        no3: parseOptionalNum('input-no3'),
+        po4: parseOptionalNum('input-po4'),
+        fe: parseOptionalNum('input-fe'),
+        k: parseOptionalNum('input-k'),
+        mg: parseOptionalNum('input-mg'),
+        o2: parseOptionalNum('input-o2'),
+        cu: parseOptionalNum('input-cu'),
+        sio2: parseOptionalNum('input-sio2')
+      };
+
+      appData.measurements.push(entry);
+      saveData();
+
+      // Czyszczenie pól liczbowych i notatki, data zostaje dzisiejsza
+      document.getElementById('input-note').value = '';
+      Object.keys(PARAM_META).forEach(key => {
+        const el = document.getElementById(`input-${key}`);
+        if (el) el.value = '';
+      });
+
+      renderMeasurementsTable();
+      renderParamsChart();
+      renderDashboard();
+      showToast('Nowy pomiar został zapisany w historii!');
+    }
+
+    function deleteMeasurement(id) {
+      openConfirmModal('Usuń pomiar', 'Czy na pewno chcesz usunąć ten wpis z historii parametrów?', () => {
+        appData.measurements = appData.measurements.filter(m => m.id !== id);
+        saveData();
+        renderMeasurementsTable();
+        renderParamsChart();
+        renderDashboard();
+        showToast('Usunięto wpis pomiaru.');
+      });
+    }
+
+    function formatCell(key, val) {
+      if (val === null || val === undefined || val === '') {
+        return `<td class="py-2.5 px-2.5 text-slate-500">—</td>`;
+      }
+      const status = PARAM_META[key].evaluate(Number(val));
+      let cls = 'text-slate-200';
+      if (status === 'warn') cls = 'text-amber-300 font-semibold bg-amber-500/10';
+      if (status === 'bad') cls = 'text-rose-300 font-bold bg-rose-500/20';
+      return `<td class="py-2.5 px-2.5 ${cls}">${val}</td>`;
+    }
+
+    function rowHasAlert(row) {
+      return Object.keys(PARAM_META).some(key => {
+        const v = row[key];
+        if (v === null || v === undefined || v === '') return false;
+        const status = PARAM_META[key].evaluate(Number(v));
+        return status === 'warn' || status === 'bad';
+      });
+    }
+
+    function renderMeasurementsTable() {
+      const tbody = document.getElementById('measurements-tbody');
+      const query = document.getElementById('table-search').value.toLowerCase().trim();
+      const onlyAlerts = document.getElementById('filter-alerts-only').checked;
+
+      let rows = getSortedMeasurements();
+      if (query) {
+        rows = rows.filter(r =>
+          r.date.toLowerCase().includes(query) ||
+          (r.note && r.note.toLowerCase().includes(query))
+        );
+      }
+      if (onlyAlerts) {
+        rows = rows.filter(rowHasAlert);
+      }
+
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="17" class="py-6 text-center text-slate-400">Brak pomiarów spełniających kryteria.</td></tr>`;
+        return;
+      }
+
+      const cols = ['temp', 'ph', 'kh', 'gh', 'nh4', 'no2', 'no3', 'po4', 'fe', 'k', 'mg', 'o2', 'cu', 'sio2'];
+      tbody.innerHTML = rows.map(row => `
+        <tr class="hover:bg-abyss-800/60 transition">
+          <td class="py-2.5 px-3 font-medium text-aqua-400">${row.date}</td>
+          ${cols.map(c => formatCell(c, row[c])).join('')}
+          <td class="py-2.5 px-3 text-slate-300 max-w-xs truncate" title="${row.note || ''}">${row.note || '—'}</td>
+          <td class="py-2.5 px-3 text-right">
+            <button onclick="deleteMeasurement(${row.id})" class="text-slate-400 hover:text-rose-400 transition px-2 py-1 rounded-lg hover:bg-rose-950/40" title="Usuń wpis">
+              🗑️
+            </button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    // ==================== OPIS I OBSADA ZBIORNIKA ====================
+    function renderTankDetails() {
+      // Specyfikacja techniczna
+      const s = appData.specs;
+      document.getElementById('specs-view').innerHTML = `
+        <div class="p-3 rounded-xl bg-abyss-800/70 border border-abyss-700/60">
+          <div class="text-xs text-slate-400">Zbiornik</div>
+          <div class="font-medium text-white mt-0.5">${s.tank}</div>
+        </div>
+        <div class="p-3 rounded-xl bg-abyss-800/70 border border-abyss-700/60">
+          <div class="text-xs text-slate-400">Podłoże i aranżacja</div>
+          <div class="font-medium text-white mt-0.5">${s.substrate}</div>
+        </div>
+        <div class="p-3 rounded-xl bg-abyss-800/70 border border-abyss-700/60">
+          <div class="text-xs text-slate-400">Filtracja</div>
+          <div class="font-medium text-white mt-0.5">${s.filter}</div>
+        </div>
+        <div class="p-3 rounded-xl bg-abyss-800/70 border border-abyss-700/60">
+          <div class="text-xs text-slate-400">Oświetlenie</div>
+          <div class="font-medium text-white mt-0.5">${s.light}</div>
+        </div>
+        <div class="p-3 rounded-xl bg-abyss-800/70 border border-abyss-700/60">
+          <div class="text-xs text-slate-400">System CO₂</div>
+          <div class="font-medium text-emerald-400 mt-0.5">${s.co2}</div>
+        </div>
+        <div class="p-3 rounded-xl bg-abyss-800/70 border border-abyss-700/60">
+          <div class="text-xs text-slate-400">Temperatura</div>
+          <div class="font-medium text-aqua-400 mt-0.5">${s.temp}</div>
+        </div>
+      `;
+
+      // Obsada
+      const activeTotal = appData.livestock
+        .filter(i => i.status === 'active')
+        .reduce((sum, item) => sum + Number(item.count || 0), 0);
+      document.getElementById('total-livestock-badge').textContent = `${activeTotal} szt. aktywnych`;
+
+      document.getElementById('livestock-list').innerHTML = appData.livestock.map(item => `
+        <div class="flex items-center justify-between gap-2 p-3 rounded-xl border ${item.status === 'planned' ? 'bg-abyss-800/30 border-dashed border-aqua-500/40' : 'bg-abyss-800/80 border-abyss-700'}">
+          <div class="min-w-0">
+            <div class="text-sm font-medium text-white truncate">${item.name}</div>
+            <div class="text-[11px] ${item.status === 'planned' ? 'text-aqua-400' : 'text-slate-400'}">
+              ${item.status === 'planned' ? 'Planowane uzupełnienie' : 'W zbiorniku'}
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="changeLivestockCount(${item.id}, -1)" class="w-7 h-7 rounded-lg bg-abyss-700 hover:bg-slate-600 text-white font-bold text-sm">−</button>
+            <span class="w-9 text-center text-sm font-semibold text-white">${item.count}</span>
+            <button onclick="changeLivestockCount(${item.id}, 1)" class="w-7 h-7 rounded-lg bg-abyss-700 hover:bg-slate-600 text-white font-bold text-sm">+</button>
+            <button onclick="removeLivestock(${item.id})" class="ml-1 text-slate-400 hover:text-rose-400 p-1.5 rounded-lg" title="Usuń gatunek">✕</button>
+          </div>
+        </div>
+      `).join('');
+
+      // Rośliny
+      document.getElementById('plants-count-badge').textContent = `${appData.plants.length} gat.`;
+      document.getElementById('plants-list').innerHTML = appData.plants.map(plant => `
+        <div class="flex items-center justify-between gap-2 p-2.5 px-3 rounded-xl bg-abyss-800/80 border border-abyss-700">
+          <span class="text-sm text-emerald-100">${plant.name}</span>
+          <button onclick="removePlant(${plant.id})" class="text-slate-400 hover:text-rose-400 px-1.5 py-0.5 rounded-lg text-xs" title="Usuń roślinę">✕</button>
+        </div>
+      `).join('');
+    }
+
+    function toggleEditSpecs() {
+      const view = document.getElementById('specs-view');
+      const form = document.getElementById('specs-edit-form');
+      const isHidden = form.classList.contains('hidden');
+
+      if (isHidden) {
+        document.getElementById('spec-tank').value = appData.specs.tank;
+        document.getElementById('spec-substrate').value = appData.specs.substrate;
+        document.getElementById('spec-filter').value = appData.specs.filter;
+        document.getElementById('spec-light').value = appData.specs.light;
+        document.getElementById('spec-co2').value = appData.specs.co2;
+        document.getElementById('spec-temp').value = appData.specs.temp;
+        view.classList.add('hidden');
+        form.classList.remove('hidden');
+      } else {
+        form.classList.add('hidden');
+        view.classList.remove('hidden');
+      }
+    }
+
+    function saveSpecs(event) {
+      event.preventDefault();
+      appData.specs = {
+        tank: document.getElementById('spec-tank').value.trim(),
+        substrate: document.getElementById('spec-substrate').value.trim(),
+        filter: document.getElementById('spec-filter').value.trim(),
+        light: document.getElementById('spec-light').value.trim(),
+        co2: document.getElementById('spec-co2').value.trim(),
+        temp: document.getElementById('spec-temp').value.trim()
+      };
+      saveData();
+      toggleEditSpecs();
+      renderTankDetails();
+      showToast('Zaktualizowano opis techniczny zbiornika.');
+    }
+
+    function changeLivestockCount(id, delta) {
+      const item = appData.livestock.find(i => i.id === id);
+      if (!item) return;
+      item.count = Math.max(0, Number(item.count) + delta);
+      saveData();
+      renderTankDetails();
+    }
+
+    function addLivestock(event) {
+      event.preventDefault();
+      const name = document.getElementById('new-fish-name').value.trim();
+      const count = parseInt(document.getElementById('new-fish-count').value, 10) || 1;
+      const status = document.getElementById('new-fish-status').value;
+      if (!name) return;
+
+      appData.livestock.push({ id: Date.now(), name, count, status });
+      saveData();
+      document.getElementById('new-fish-name').value = '';
+      document.getElementById('new-fish-count').value = '1';
+      renderTankDetails();
+      showToast(`Dodano: ${name}`);
+    }
+
+    function removeLivestock(id) {
+      appData.livestock = appData.livestock.filter(i => i.id !== id);
+      saveData();
+      renderTankDetails();
+      showToast('Usunięto pozycję z obsady.');
+    }
+
+    function addPlant(event) {
+      event.preventDefault();
+      const name = document.getElementById('new-plant-name').value.trim();
+      if (!name) return;
+      appData.plants.push({ id: Date.now(), name });
+      saveData();
+      document.getElementById('new-plant-name').value = '';
+      renderTankDetails();
+      showToast(`Dodano roślinę: ${name}`);
+    }
+
+    function removePlant(id) {
+      appData.plants = appData.plants.filter(p => p.id !== id);
+      saveData();
+      renderTankDetails();
+      showToast('Usunięto roślinę ze spisu.');
+    }
+
+    // ==================== DZIENNIK PODMIAN I PIELĘGNACJI ====================
+    function handleAddMaintenance(event) {
+      event.preventDefault();
+      const date = document.getElementById('maint-date').value;
+      const liters = parseFloat(document.getElementById('maint-liters').value) || 0;
+      const supplements = document.getElementById('maint-supplements').value.trim();
+      const notes = document.getElementById('maint-notes').value.trim();
+
+      appData.maintenance.push({
+        id: Date.now(),
+        date,
+        liters,
+        supplements,
+        notes
+      });
+      saveData();
+
+      document.getElementById('maint-supplements').value = '';
+      document.getElementById('maint-notes').value = '';
+      renderMaintenanceList();
+      renderDashboard();
+      showToast('Zapisano wpis w dzienniku pielęgnacji!');
+    }
+
+    function deleteMaintenance(id) {
+      openConfirmModal('Usuń wpis', 'Czy na pewno chcesz usunąć ten wpis z dziennika podmian?', () => {
+        appData.maintenance = appData.maintenance.filter(m => m.id !== id);
+        saveData();
+        renderMaintenanceList();
+        renderDashboard();
+        showToast('Usunięto wpis z dziennika.');
+      });
+    }
+
+    function renderMaintenanceList() {
+      const container = document.getElementById('maintenance-list');
+      const items = getSortedMaintenance();
+
+      if (!items.length) {
+        container.innerHTML = `<p class="text-sm text-slate-400">Brak zapisanych podmian i zabiegów.</p>`;
+        return;
+      }
+
+      container.innerHTML = items.map(item => `
+        <div class="p-4 rounded-xl bg-abyss-800/80 border border-abyss-700 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="space-y-1">
+            <div class="flex items-center gap-2.5 flex-wrap">
+              <span class="text-sm font-semibold text-aqua-400">${item.date}</span>
+              ${item.liters > 0
+                ? `<span class="px-2.5 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30 text-xs font-medium">💧 Podmiana ${item.liters}L</span>`
+                : `<span class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-xs font-medium">🧪 Zabieg / Nawożenie</span>`
+              }
+            </div>
+            ${item.supplements ? `<div class="text-xs text-emerald-300 font-medium">Preparaty: ${item.supplements}</div>` : ''}
+            ${item.notes ? `<div class="text-xs sm:text-sm text-slate-300">${item.notes}</div>` : ''}
+          </div>
+          <button onclick="deleteMaintenance(${item.id})" class="self-end sm:self-center text-slate-400 hover:text-rose-400 px-2.5 py-1.5 rounded-lg hover:bg-rose-950/40 transition text-xs" title="Usuń wpis">
+            🗑️ Usuń
+          </button>
+        </div>
+      `).join('');
+    }
+
+    // ==================== EKSPORT / IMPORT / RESET ====================
+    function exportDataJSON() {
+      const dataStr = JSON.stringify(appData, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const today = new Date().toISOString().split('T')[0];
+      a.href = url;
+      a.download = `aquael_optiset_125_kopia_${today}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Wyeksportowano kopię zapasową JSON!');
+    }
+
+    function importDataJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (!imported.measurements || !imported.specs) {
+            throw new Error('Nieprawidłowa struktura pliku.');
+          }
+          appData = { ...getDefaultData(), ...imported };
+          saveData();
+          renderDashboard();
+          renderMeasurementsTable();
+          renderTankDetails();
+          renderMaintenanceList();
+          showToast('Pomyślnie wczytano dane z kopii JSON!');
+        } catch (err) {
+          showToast('Błąd importu pliku JSON – sprawdź poprawność pliku.', 'error');
+        }
+        event.target.value = '';
+      };
+      reader.readAsText(file);
+    }
+
+    function resetToDefaults() {
+      openConfirmModal(
+        'Przywróć ustawienia domyślne',
+        'Czy na pewno chcesz zresetować wszystkie dane do stanu początkowego? Upewnij się, że masz kopię zapasową JSON.',
+        () => {
+          appData = getDefaultData();
+          saveData();
+          renderDashboard();
+          renderMeasurementsTable();
+          renderTankDetails();
+          renderMaintenanceList();
+          showToast('Przywrócono dane domyślne zbiornika.');
+        }
+      );
+    }
+
+    // Inicjalizacja aplikacji po załadowaniu DOM
+    window.addEventListener('DOMContentLoaded', () => {
+      const todayStr = new Date().toISOString().split('T')[0];
+      document.getElementById('input-date').value = todayStr;
+      document.getElementById('maint-date').value = todayStr;
+      renderDashboard();
+    });
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./cloud.js"></script>
+</body>
+</html>
