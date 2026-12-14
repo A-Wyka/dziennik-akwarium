@@ -38,6 +38,73 @@
       }
     };
   </script>
+<style>
+#tab-tank > .grid {grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+#tab-tank > .grid > :first-child {grid-column:1/-1}
+#tab-tank > .grid > div {min-width:0}
+#tab-tank h2 {font-size:1.08rem;line-height:1.4}
+#tab-tank .justify-between {flex-wrap:wrap;gap:.65rem}
+#specs-view:not(.hidden), #specs-edit-form:not(.hidden) {
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem
+}
+#specs-view > div, #specs-edit-form > div {margin:0;overflow-wrap:anywhere}
+#specs-edit-form > :last-child {grid-column:1/-1}
+#specs-view > div:nth-child(2) {grid-column:1/-1;order:1}
+#specs-view > div:nth-child(5) {grid-column:span 2}
+.species-row {
+  display:flex;gap:.7rem;align-items:center;padding:.85rem 0;
+  border-bottom:1px solid #203443;min-width:0;flex-wrap:wrap
+}
+.species-label {flex:1 1 11rem;min-width:0;text-align:left;overflow-wrap:anywhere}
+.species-label strong {display:block;color:#f1f5f9;font-weight:550;line-height:1.4}
+.species-label em {display:block;font-size:.9rem;color:#acc3d1;margin-top:.18rem}
+button.species-label strong {text-decoration:underline dotted #489e9c;text-underline-offset:4px}
+button.species-label:hover strong, button.species-label:focus-visible strong {color:#5eead4}
+.species-actions {display:flex;align-items:center;gap:.38rem;margin-left:auto}
+.species-actions b {min-width:2ch;text-align:center;color:#fff}
+.species-actions button,.species-add,#species-editor button,#photo-view button {
+  background:#183344;color:#cce9f0;padding:.48rem .7rem;border-radius:.65rem;
+  font-size:.88rem;min-width:2.2rem;min-height:2.25rem
+}
+.species-actions button:hover,.species-add:hover,#species-editor button:hover {background:#235067}
+.species-add {width:100%;color:#67e8d7}
+.species-group {font-size:.83rem;color:#64ddcf;font-weight:600;margin-top:1rem}
+body.viewer .species-add {display:none}
+#species-editor,#photo-view {
+  position:fixed;inset:0;margin:auto;background:#0b1b26;color:#ebf6f7;
+  border:1px solid #305063;width:min(92vw,30rem);max-height:90dvh;
+  border-radius:1rem;padding:1.25rem;overflow:auto
+}
+#species-editor::backdrop,#photo-view::backdrop {background:#020811c9}
+#species-editor form {display:grid;gap:.85rem}
+#species-editor label {display:grid;gap:.3rem;color:#b1ccda;font-size:.9rem}
+#species-editor input,#species-editor select {
+  min-width:0;width:100%;padding:.55rem .7rem;background:#112938;
+  color:#fff;border-radius:.6rem;border:1px solid #305063;font-size:1rem
+}
+#species-editor .editor-actions {display:flex;justify-content:flex-end;gap:.5rem;flex-wrap:wrap}
+#species-editor .save {background:#2dd4bf;color:#06222d;font-weight:600}
+#species-editor .remove {color:#fda4af;margin-right:auto}
+#species-editor img {max-height:8rem;border-radius:.5rem}
+#photo-view {width:min(94vw,42rem)}
+#photo-view img {max-height:65dvh;margin:auto;object-fit:contain}
+#photo-hover {
+  position:fixed;z-index:9999;pointer-events:none;border-radius:.9rem;
+  background:#091b26;border:1px solid #396073;padding:.45rem;
+  box-shadow:0 12px 38px #0009;width:min(21rem,92vw)
+}
+#photo-hover img {width:100%;height:min(14rem,40vh);object-fit:contain;border-radius:.6rem}
+@media(max-width:850px) {
+  #tab-tank > .grid {grid-template-columns:minmax(0,1fr)}
+  #specs-view:not(.hidden),#specs-edit-form:not(.hidden) {grid-template-columns:repeat(2,minmax(0,1fr))}
+  #specs-view > div:nth-child(5) {grid-column:auto}
+}
+@media(max-width:540px) {
+  #specs-view:not(.hidden),#specs-edit-form:not(.hidden) {grid-template-columns:minmax(0,1fr)}
+  #tab-tank > .grid > div {padding:1rem}
+  .species-label {flex-basis:9rem}
+}
+</style>
 </head>
 <body class="bg-abyss-950 text-slate-100 font-sans antialiased min-h-screen flex flex-col selection:bg-aqua-500 selection:text-abyss-950">
 
@@ -363,7 +430,7 @@
 
     <!-- ==================== SEKCJA 3: OPIS I OBSADA ZBIORNIKA ==================== -->
     <section id="tab-tank" class="tab-section hidden space-y-6">
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
 
         <!-- Karta techniczna zbiornika (edytowalna) -->
         <div class="bg-abyss-900 border border-abyss-700 rounded-2xl p-5 shadow-lg space-y-4">
@@ -412,68 +479,55 @@
           </form>
         </div>
 
-        <!-- Aktualna obsada (Ryby, Krewetki, Ślimaki) -->
-        <div class="bg-abyss-900 border border-abyss-700 rounded-2xl p-5 shadow-lg flex flex-col justify-between space-y-4">
-          <div class="space-y-4">
-            <div class="flex items-center justify-between">
-              <h2 class="text-lg font-semibold text-white flex items-center gap-2">
-                <span>🐟</span> Obsada Zbiornika
-              </h2>
-              <span id="total-livestock-badge" class="px-2.5 py-1 rounded-full bg-aqua-500/15 text-aqua-400 text-xs font-semibold">0 szt.</span>
-            </div>
-
-            <div id="livestock-list" class="space-y-2.5">
-              <!-- Lista obsady generowana dynamicznie -->
-            </div>
+        <div class="bg-abyss-900 border border-abyss-700 rounded-2xl p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="font-semibold text-white">🐟 Obsada zbiornika</h2>
+            <span id="total-livestock-badge" class="text-sm text-aqua-400"></span>
           </div>
-
-          <!-- Formularz dodawania nowego gatunku -->
-          <form onsubmit="addLivestock(event)" class="pt-4 border-t border-abyss-800 space-y-2.5">
-            <p class="text-xs font-medium text-slate-300">Dodaj gatunek lub planowaną obsadę:</p>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-              <input type="text" id="new-fish-name" required placeholder="Nazwa gatunku..." class="sm:col-span-2 bg-abyss-800 border border-abyss-700 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-aqua-500 focus:outline-none" />
-              <input type="number" id="new-fish-count" min="0" value="1" required placeholder="Ilość" class="bg-abyss-800 border border-abyss-700 rounded-xl px-3 py-2 text-xs text-white focus:border-aqua-500 focus:outline-none" />
-            </div>
-            <div class="flex items-center justify-between gap-2">
-              <select id="new-fish-status" class="bg-abyss-800 border border-abyss-700 rounded-xl px-3 py-2 text-xs text-slate-200 focus:border-aqua-500 focus:outline-none">
-                <option value="active">W akwarium</option>
-                <option value="planned">Planowane</option>
-              </select>
-              <button type="submit" class="px-4 py-2 rounded-xl bg-aqua-500 hover:bg-aqua-400 text-abyss-950 font-semibold text-xs transition">
-                + Dodaj do obsady
-              </button>
-            </div>
-          </form>
+          <div id="livestock-list"></div>
+          <button type="button" class="species-add" onclick="editSpecies('livestock')">+ Dodaj do obsady</button>
         </div>
-
-        <!-- Roślinność -->
-        <div class="bg-abyss-900 border border-abyss-700 rounded-2xl p-5 shadow-lg flex flex-col justify-between space-y-4">
-          <div class="space-y-4">
-            <div class="flex items-center justify-between">
-              <h2 class="text-lg font-semibold text-white flex items-center gap-2">
-                <span>🌱</span> Roślinność
-              </h2>
-              <span id="plants-count-badge" class="px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-400 text-xs font-semibold">0 gat.</span>
-            </div>
-
-            <div id="plants-list" class="space-y-2">
-              <!-- Lista roślin generowana dynamicznie -->
-            </div>
+        <div class="bg-abyss-900 border border-abyss-700 rounded-2xl p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="font-semibold text-white">🌱 Roślinność</h2>
+            <span id="plants-count-badge" class="text-sm text-emerald-400"></span>
           </div>
-
-          <form onsubmit="addPlant(event)" class="pt-4 border-t border-abyss-800 space-y-2.5">
-            <p class="text-xs font-medium text-slate-300">Dodaj roślinę do spisu:</p>
-            <div class="flex gap-2">
-              <input type="text" id="new-plant-name" required placeholder="np. Anubias barteri var. nana..." class="flex-1 bg-abyss-800 border border-abyss-700 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-aqua-500 focus:outline-none" />
-              <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-abyss-950 font-semibold text-xs transition shrink-0">
-                + Dodaj
-              </button>
-            </div>
-          </form>
+          <div id="plants-list"></div>
+          <button type="button" class="species-add" onclick="editSpecies('plants')">+ Dodaj roślinę</button>
         </div>
-
       </div>
     </section>
+    <dialog id="species-editor" aria-labelledby="species-title">
+      <form id="species-form">
+        <h2 id="species-title" class="font-semibold text-lg"></h2>
+        <label>Nazwa wyświetlana<input name="displayName" required></label>
+        <label>Nazwa łacińska<input name="latin" placeholder="Opcjonalnie"></label>
+        <label id="species-count">Liczba sztuk<input name="quantity" type="number" min="0" step="1" required></label>
+        <label id="species-status">Status<select name="state">
+          <option value="active">W zbiorniku</option>
+          <option value="planned">Planowane</option>
+        </select></label>
+        <label>Zdjęcie do publicznego podglądu<input type="file" name="picture" accept="image/*"></label>
+        <div id="species-thumbnail" hidden>
+          <img alt="Wybrane zdjęcie">
+          <button type="button" id="clear-picture">Usuń zdjęcie</button>
+        </div>
+        <p id="picture-message" role="status" class="text-sm text-slate-300"></p>
+        <div class="editor-actions">
+          <button type="button" class="remove" id="delete-species">Usuń wpis</button>
+          <button type="button" id="cancel-species">Anuluj</button>
+          <button type="submit" class="save">Zapisz</button>
+        </div>
+      </form>
+    </dialog>
+    <div id="photo-hover" hidden aria-hidden="true"><img alt=""></div>
+    <dialog id="photo-view" aria-labelledby="photo-title">
+      <div class="flex items-center justify-between gap-3 mb-3">
+        <h2 id="photo-title" class="font-semibold break-words"></h2>
+        <button type="button">Zamknij</button>
+      </div>
+      <img alt="">
+    </dialog>
 
     <!-- ==================== SEKCJA 4: DZIENNIK PODMIAN I PIELĘGNACJI ==================== -->
     <section id="tab-maintenance" class="tab-section hidden space-y-6">
@@ -766,10 +820,10 @@
       const summaryEl = document.getElementById('dashboard-livestock-summary');
       summaryEl.innerHTML = activeFish.map(item =>
         `<div class="flex justify-between text-xs sm:text-sm">
-          <span class="text-slate-300 truncate pr-2">${item.name}</span>
+          <span class="text-slate-300 break-words min-w-0 pr-2">${escapeText(item.name)}</span>
           <span class="font-semibold text-white shrink-0">${item.count} szt.</span>
         </div>`
-      ).join('') + (plannedFish.length ? `<div class="pt-1.5 mt-1.5 border-t border-abyss-700/60 text-xs text-aqua-400">Planowane: ${plannedFish.map(p => `${p.name} (${p.count} szt.)`).join(', ')}</div>` : '');
+      ).join('') + (plannedFish.length ? `<div class="pt-1.5 mt-1.5 border-t border-abyss-700/60 text-xs text-aqua-400">Planowane: ${plannedFish.map(p => `${escapeText(p.name)} (${p.count} szt.)`).join(', ')}</div>` : '');
 
       // 3. Kafelki ostatnich parametrów
       const sorted = getSortedMeasurements();
@@ -1048,27 +1102,27 @@
       document.getElementById('specs-view').innerHTML = `
         <div class="p-3 rounded-xl bg-abyss-800/70 border border-abyss-700/60">
           <div class="text-xs text-slate-400">Zbiornik</div>
-          <div class="font-medium text-white mt-0.5">${s.tank}</div>
+          <div class="font-medium text-white mt-0.5">${escapeText(s.tank)}</div>
         </div>
         <div class="p-3 rounded-xl bg-abyss-800/70 border border-abyss-700/60">
           <div class="text-xs text-slate-400">Podłoże i aranżacja</div>
-          <div class="font-medium text-white mt-0.5">${s.substrate}</div>
+          <div class="font-medium text-white mt-0.5">${escapeText(s.substrate)}</div>
         </div>
         <div class="p-3 rounded-xl bg-abyss-800/70 border border-abyss-700/60">
           <div class="text-xs text-slate-400">Filtracja</div>
-          <div class="font-medium text-white mt-0.5">${s.filter}</div>
+          <div class="font-medium text-white mt-0.5">${escapeText(s.filter)}</div>
         </div>
         <div class="p-3 rounded-xl bg-abyss-800/70 border border-abyss-700/60">
           <div class="text-xs text-slate-400">Oświetlenie</div>
-          <div class="font-medium text-white mt-0.5">${s.light}</div>
+          <div class="font-medium text-white mt-0.5">${escapeText(s.light)}</div>
         </div>
         <div class="p-3 rounded-xl bg-abyss-800/70 border border-abyss-700/60">
           <div class="text-xs text-slate-400">System CO₂</div>
-          <div class="font-medium text-emerald-400 mt-0.5">${s.co2}</div>
+          <div class="font-medium text-emerald-400 mt-0.5">${escapeText(s.co2)}</div>
         </div>
         <div class="p-3 rounded-xl bg-abyss-800/70 border border-abyss-700/60">
           <div class="text-xs text-slate-400">Temperatura</div>
-          <div class="font-medium text-aqua-400 mt-0.5">${s.temp}</div>
+          <div class="font-medium text-aqua-400 mt-0.5">${escapeText(s.temp)}</div>
         </div>
       `;
 
@@ -1078,31 +1132,7 @@
         .reduce((sum, item) => sum + Number(item.count || 0), 0);
       document.getElementById('total-livestock-badge').textContent = `${activeTotal} szt. aktywnych`;
 
-      document.getElementById('livestock-list').innerHTML = appData.livestock.map(item => `
-        <div class="flex items-center justify-between gap-2 p-3 rounded-xl border ${item.status === 'planned' ? 'bg-abyss-800/30 border-dashed border-aqua-500/40' : 'bg-abyss-800/80 border-abyss-700'}">
-          <div class="min-w-0">
-            <div class="text-sm font-medium text-white truncate">${item.name}</div>
-            <div class="text-[11px] ${item.status === 'planned' ? 'text-aqua-400' : 'text-slate-400'}">
-              ${item.status === 'planned' ? 'Planowane uzupełnienie' : 'W zbiorniku'}
-            </div>
-          </div>
-          <div class="flex items-center gap-1.5 shrink-0">
-            <button onclick="changeLivestockCount(${item.id}, -1)" class="w-7 h-7 rounded-lg bg-abyss-700 hover:bg-slate-600 text-white font-bold text-sm">−</button>
-            <span class="w-9 text-center text-sm font-semibold text-white">${item.count}</span>
-            <button onclick="changeLivestockCount(${item.id}, 1)" class="w-7 h-7 rounded-lg bg-abyss-700 hover:bg-slate-600 text-white font-bold text-sm">+</button>
-            <button onclick="removeLivestock(${item.id})" class="ml-1 text-slate-400 hover:text-rose-400 p-1.5 rounded-lg" title="Usuń gatunek">✕</button>
-          </div>
-        </div>
-      `).join('');
-
-      // Rośliny
-      document.getElementById('plants-count-badge').textContent = `${appData.plants.length} gat.`;
-      document.getElementById('plants-list').innerHTML = appData.plants.map(plant => `
-        <div class="flex items-center justify-between gap-2 p-2.5 px-3 rounded-xl bg-abyss-800/80 border border-abyss-700">
-          <span class="text-sm text-emerald-100">${plant.name}</span>
-          <button onclick="removePlant(${plant.id})" class="text-slate-400 hover:text-rose-400 px-1.5 py-0.5 rounded-lg text-xs" title="Usuń roślinę">✕</button>
-        </div>
-      `).join('');
+      renderSpecies();
     }
 
     function toggleEditSpecs() {
@@ -1149,45 +1179,232 @@
       renderTankDetails();
     }
 
-    function addLivestock(event) {
+    const editor = document.getElementById('species-editor');
+    const speciesForm = document.getElementById('species-form');
+    const fields = speciesForm.elements;
+    const photoView = document.getElementById('photo-view');
+    const photoHover = document.getElementById('photo-hover');
+    const thumbnail = document.getElementById('species-thumbnail');
+    const pictureMessage = document.getElementById('picture-message');
+    let editingSpecies;
+    let photoVersion = 0;
+
+    function escapeText(value) {
+      const span = document.createElement('span');
+      span.textContent = value ?? '';
+      return span.innerHTML;
+    }
+
+    function hidePreview() {
+      photoHover.hidden = true;
+    }
+
+    function showPreview(label, item) {
+      if (photoView.open || !matchMedia('(hover: hover)').matches) return;
+      photoHover.querySelector('img').src = item.photo;
+      photoHover.hidden = false;
+      const rect = label.getBoundingClientRect();
+      const width = photoHover.offsetWidth;
+      const height = photoHover.offsetHeight;
+      const left = Math.min(rect.left, innerWidth - width - 10);
+      const top = rect.bottom + height + 12 < innerHeight
+        ? rect.bottom + 6 : rect.top - height - 6;
+      photoHover.style.left = Math.max(8, left) + 'px';
+      photoHover.style.top = Math.max(8, top) + 'px';
+    }
+
+    document.addEventListener('scroll', hidePreview, true);
+    window.addEventListener('resize', hidePreview);
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape') hidePreview();
+    });
+    photoView.querySelector('button').onclick = () => photoView.close();
+    photoView.addEventListener('click', event => {
+      if (event.target === photoView) photoView.close();
+    });
+
+    function speciesLabel(item) {
+      const hasPhoto = typeof item.photo === 'string' && item.photo.startsWith('data:image/jpeg;base64,');
+      const label = document.createElement(hasPhoto ? 'button' : 'div');
+      label.className = 'species-label';
+      const name = document.createElement('strong');
+      name.textContent = item.name;
+      label.append(name);
+      if (item.latinName) {
+        const latin = document.createElement('em');
+        latin.textContent = item.latinName;
+        label.append(latin);
+      }
+      if (hasPhoto) {
+        label.type = 'button';
+        label.setAttribute('aria-haspopup', 'dialog');
+        label.setAttribute('aria-label', 'Pokaż zdjęcie · ' + item.name + ' ' + (item.latinName || ''));
+        label.onmouseenter = label.onfocus = () => showPreview(label, item);
+        label.onmouseleave = label.onblur = hidePreview;
+        label.onclick = () => {
+          document.getElementById('photo-title').textContent =
+            [item.name, item.latinName].filter(Boolean).join(' · ');
+          const image = photoView.querySelector('img');
+          image.alt = item.name;
+          image.src = item.photo;
+          photoView.showModal();
+          hidePreview();
+        };
+      }
+      return label;
+    }
+
+    function speciesRow(kind, item) {
+      const row = document.createElement('div');
+      row.className = 'species-row';
+      const actions = document.createElement('div');
+      actions.className = 'species-actions';
+      function action(text, description, handler) {
+        if (!isOwner) return;
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = text;
+        button.setAttribute('aria-label', description + ' · ' + item.name);
+        button.onclick = handler;
+        actions.append(button);
+      }
+      if (kind === 'livestock') {
+        action('−', 'Zmniejsz liczbę', () => changeLivestockCount(item.id, -1));
+        const count = document.createElement('b');
+        count.textContent = item.count + (isOwner ? '' : ' szt.');
+        actions.append(count);
+        action('+', 'Zwiększ liczbę', () => changeLivestockCount(item.id, 1));
+      }
+      action('Edytuj', 'Edytuj', () => editSpecies(kind, item));
+      row.append(speciesLabel(item), actions);
+      return row;
+    }
+
+    function renderSpecies() {
+      hidePreview();
+      const livestock = document.getElementById('livestock-list');
+      livestock.replaceChildren();
+      for (const [status, caption] of [['active', 'W zbiorniku'], ['planned', 'Planowane']]) {
+        const group = appData.livestock.filter(item => item.status === status);
+        if (!group.length) continue;
+        const heading = document.createElement('h3');
+        heading.className = 'species-group';
+        heading.textContent = caption;
+        livestock.append(heading, ...group.map(item => speciesRow('livestock', item)));
+      }
+      document.getElementById('plants-count-badge').textContent = appData.plants.length + ' poz.';
+      document.getElementById('plants-list').replaceChildren(
+        ...appData.plants.map(item => speciesRow('plants', item))
+      );
+    }
+
+    function setPicture(photo) {
+      editingSpecies.photo = photo;
+      thumbnail.hidden = !photo;
+      const img = thumbnail.querySelector('img');
+      if (photo) img.src = photo;
+      else img.removeAttribute('src');
+    }
+
+    function editSpecies(kind, item = null) {
+      if (!isOwner) return;
+      const animal = kind === 'livestock';
+      photoVersion++;
+      editingSpecies = { kind, item };
+      speciesForm.reset();
+      fields.displayName.value = item?.name ?? '';
+      fields.latin.value = item?.latinName ?? '';
+      fields.quantity.value = item?.count ?? 1;
+      fields.quantity.disabled = !animal;
+      fields.state.value = item?.status ?? 'active';
+      document.getElementById('species-count').hidden = !animal;
+      document.getElementById('species-status').hidden = !animal;
+      document.getElementById('species-title').textContent = item
+        ? 'Edytuj wpis' : animal ? 'Dodaj do obsady' : 'Dodaj roślinę';
+      document.getElementById('delete-species').hidden = !item;
+      speciesForm.querySelector('.save').disabled = false;
+      pictureMessage.textContent = '';
+      setPicture(item?.photo || '');
+      editor.showModal();
+    }
+
+    async function smallPhoto(file) {
+      const url = URL.createObjectURL(file);
+      try {
+        const image = new Image();
+        image.src = url;
+        await image.decode();
+        const scale = Math.min(1, 640 / Math.max(image.naturalWidth, image.naturalHeight));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+        canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+        canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
+        return canvas.toDataURL('image/jpeg', 0.78);
+      } finally {
+        URL.revokeObjectURL(url);
+      }
+    }
+
+    fields.picture.onchange = async () => {
+      const file = fields.picture.files[0];
+      if (!file) return;
+      const version = ++photoVersion;
+      speciesForm.querySelector('.save').disabled = true;
+      pictureMessage.textContent = 'Przygotowywanie zdjęcia…';
+      try {
+        const photo = await smallPhoto(file);
+        if (version !== photoVersion) return;
+        setPicture(photo);
+        pictureMessage.textContent = 'Zdjęcie gotowe do zapisania.';
+      } catch {
+        if (version !== photoVersion) return;
+        fields.picture.value = '';
+        pictureMessage.textContent = 'Nie udało się odczytać zdjęcia. Wybierz JPG lub PNG.';
+      } finally {
+        if (version === photoVersion) speciesForm.querySelector('.save').disabled = false;
+      }
+    };
+
+    document.getElementById('clear-picture').onclick = () => {
+      photoVersion++;
+      setPicture('');
+      fields.picture.value = '';
+      pictureMessage.textContent = '';
+      speciesForm.querySelector('.save').disabled = false;
+    };
+    document.getElementById('cancel-species').onclick = () => editor.close();
+
+    function finishSpeciesEdit() {
+      editor.close();
+      saveData();
+      renderTankDetails();
+    }
+
+    speciesForm.onsubmit = event => {
       event.preventDefault();
-      const name = document.getElementById('new-fish-name').value.trim();
-      const count = parseInt(document.getElementById('new-fish-count').value, 10) || 1;
-      const status = document.getElementById('new-fish-status').value;
-      if (!name) return;
+      if (!isOwner || speciesForm.querySelector('.save').disabled) return;
+      const { kind, item, photo } = editingSpecies;
+      const name = fields.displayName.value.trim();
+      if (!name) return fields.displayName.focus();
+      const entry = item || { id: Date.now() };
+      entry.name = name;
+      entry.latinName = fields.latin.value.trim();
+      if (photo) entry.photo = photo;
+      else delete entry.photo;
+      if (kind === 'livestock') {
+        entry.count = fields.quantity.valueAsNumber;
+        entry.status = fields.state.value;
+      }
+      if (!item) appData[kind].push(entry);
+      finishSpeciesEdit();
+    };
 
-      appData.livestock.push({ id: Date.now(), name, count, status });
-      saveData();
-      document.getElementById('new-fish-name').value = '';
-      document.getElementById('new-fish-count').value = '1';
-      renderTankDetails();
-      showToast(`Dodano: ${name}`);
-    }
-
-    function removeLivestock(id) {
-      appData.livestock = appData.livestock.filter(i => i.id !== id);
-      saveData();
-      renderTankDetails();
-      showToast('Usunięto pozycję z obsady.');
-    }
-
-    function addPlant(event) {
-      event.preventDefault();
-      const name = document.getElementById('new-plant-name').value.trim();
-      if (!name) return;
-      appData.plants.push({ id: Date.now(), name });
-      saveData();
-      document.getElementById('new-plant-name').value = '';
-      renderTankDetails();
-      showToast(`Dodano roślinę: ${name}`);
-    }
-
-    function removePlant(id) {
-      appData.plants = appData.plants.filter(p => p.id !== id);
-      saveData();
-      renderTankDetails();
-      showToast('Usunięto roślinę ze spisu.');
-    }
+    document.getElementById('delete-species').onclick = () => {
+      const { kind, item } = editingSpecies;
+      if (!isOwner || !item || !confirm('Usunąć wpis „' + item.name + '”?')) return;
+      appData[kind] = appData[kind].filter(entry => entry !== item);
+      finishSpeciesEdit();
+    };
 
     // ==================== DZIENNIK PODMIAN I PIELĘGNACJI ====================
     function handleAddMaintenance(event) {
