@@ -404,9 +404,9 @@ function assignEntry(entry) {
     if (kind==='products') byId('product').replaceChildren();
   },'Dodaj do akwarium');
 }
-// Reference photos are kept outside the published journal.
+// Catalog images are static assets. Keep them out of the saved journal.
 function withPreview(entry) {
-  if (entry.photo || !testing || !Number.isInteger(entry.sample) || entry.sample<1 || entry.sample>12+aquariumPresets.length) return entry;
+  if (entry.photo || !Number.isInteger(entry.sample) || entry.sample<1 || entry.sample>12+aquariumPresets.length) return entry;
   return {...entry,photo:'./podglad/'+entry.sample+'.jpg'};
 }
 function tankRange(entry) {
@@ -422,7 +422,7 @@ function catalogTile(entry,local) {
   const tile=element('article',null,'tile');
   const shown=withPreview(entry);
   if (shown.photo) tile.append(photoButton(shown,entry.name));
-  if (shown!==entry) tile.append(element('p','Zdjęcie poglądowe · tylko w teście','muted'));
+  if (shown!==entry) tile.append(element('p','Zdjęcie poglądowe','muted'));
   const heading=entry.name+(entry.qty?' × '+format(entry.qty)+(entry.measure?' '+entry.measure:''):'');
   tile.append(element('h3',heading));
   if (tankRange(entry)) tile.append(element('p','Akwarium · '+rangeCaption(entry),'accent'));
