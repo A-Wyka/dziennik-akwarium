@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Aquael OptiSet 125 – Dziennik Akwarium</title>
+  <title>Dziennik akwariów</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Chart.js dla wykresów trendów parametrów -->
@@ -40,9 +40,9 @@
   </script>
 <style>
 #tab-tank > .grid {grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
-#tab-tank > .grid > :first-child {grid-column:1/-1}
+#dashboard-specs .justify-between {flex-wrap:wrap;gap:.65rem}
 #tab-tank > .grid > div {min-width:0}
-#tab-tank h2 {font-size:1.08rem;line-height:1.4}
+#dashboard-specs h2, #tab-tank h2 {font-size:1.08rem;line-height:1.4}
 #tab-tank .justify-between {flex-wrap:wrap;gap:.65rem}
 #specs-view:not(.hidden), #specs-edit-form:not(.hidden) {
   display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem
@@ -101,10 +101,11 @@ body.viewer .species-add {display:none}
 }
 @media(max-width:540px) {
   #specs-view:not(.hidden),#specs-edit-form:not(.hidden) {grid-template-columns:minmax(0,1fr)}
-  #tab-tank > .grid > div {padding:1rem}
+  #dashboard-specs, #tab-tank > .grid > div {padding:1rem}
   .species-label {flex-basis:9rem}
 }
 </style>
+<link rel="stylesheet" href="./aquarium.css">
 </head>
 <body class="bg-abyss-950 text-slate-100 font-sans antialiased min-h-screen flex flex-col selection:bg-aqua-500 selection:text-abyss-950">
 
@@ -124,65 +125,48 @@ body.viewer .species-add {display:none}
   </div>
 
   <!-- Nagłówek aplikacji -->
-  <header class="bg-gradient-to-r from-abyss-900 via-abyss-800 to-emerald-950/70 border-b border-abyss-700/80 sticky top-0 z-30 backdrop-blur-md">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-        <div class="flex items-center gap-3.5">
-          <!-- Ikona SVG akwarium -->
-          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-aqua-500 to-emerald-600 flex items-center justify-center shadow-lg shadow-aqua-500/20 shrink-0">
-            <svg class="w-6 h-6 text-abyss-950" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M3 7c3 0 3-2 6-2s3 2 6 2 3-2 6-2M3 17h18a2 2 0 002-2V7a2 2 0 00-2-2H3a2 2 0 00-2 2v8a2 2 0 002 2zm4-5c1.5-1.5 3.5-1.5 5 0 1.2-1 2.8-1 4 0" />
-            </svg>
-          </div>
-          <div>
-            <div class="flex items-center gap-2 flex-wrap">
-              <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-white">Aquael OptiSet 125</h1>
-              <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-aqua-500/15 text-aqua-400 border border-aqua-500/30">Dziennik Akwarium</span>
-            </div>
-            <p class="text-xs sm:text-sm text-slate-400 mt-0.5">125L brutto (~100L netto) • CO₂ (cel: zielony) • Oase EcoFlow 150 • Cel: 24°C</p>
-          </div>
+  <header class="bg-abyss-900 border-b border-abyss-700">
+    <div class="shell">
+      <div class="a-row">
+        <div id="tank-header"><h1 id="tank-title">Dziennik akwarium</h1><p id="tank-meta"></p></div>
+        <div class="tools" id="tank-tools" hidden>
+          <select class="a-input" id="tank-picker" aria-label="Wybierz akwarium"></select>
+          <button class="control owner" id="edit-tank">Ustawienia akwarium</button>
+          <button class="control primary owner" id="new-tank">+ Akwarium</button>
         </div>
-
-        <!-- Nawigacja zakładek -->
-        <nav class="flex flex-wrap gap-1.5 bg-abyss-950/70 p-1.5 rounded-2xl border border-abyss-700/70">
-          <button onclick="switchTab('dashboard')" id="nav-dashboard" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition flex items-center gap-1.5 bg-aqua-500 text-abyss-950 shadow">
-            <span>📊</span> Pulpit
-          </button>
-          <button onclick="switchTab('params')" id="nav-params" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition flex items-center gap-1.5 text-slate-300 hover:text-white hover:bg-abyss-800">
-            <span>🧪</span> Parametry Wody
-          </button>
-          <button onclick="switchTab('tank')" id="nav-tank" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition flex items-center gap-1.5 text-slate-300 hover:text-white hover:bg-abyss-800">
-            <span>🌿</span> Opis i Obsada
-          </button>
-          <button onclick="switchTab('maintenance')" id="nav-maintenance" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition flex items-center gap-1.5 text-slate-300 hover:text-white hover:bg-abyss-800">
-            <span>💧</span> Podmiany i Pielęgnacja
-          </button>
-        </nav>
       </div>
+      <nav class="tabs" aria-label="Dziennik">
+        <button id="nav-dashboard" class="tab-btn" onclick="switchTab('dashboard')">Pulpit</button>
+        <button id="nav-params" class="tab-btn" onclick="switchTab('params')">Pomiary</button>
+        <button id="nav-tank" class="tab-btn" onclick="switchTab('tank')">Opis i obsada</button>
+        <button id="nav-maintenance" class="tab-btn" onclick="switchTab('maintenance')">Pielęgnacja</button>
+        <button id="nav-album" class="tab-btn" onclick="switchTab('album')">Zdjęcia</button>
+        <button id="nav-library" class="tab-btn" onclick="switchTab('library')">Biblioteka</button>
+        <button id="nav-dose" class="tab-btn" onclick="switchTab('dose')">Dawkowanie</button>
+      </nav>
     </div>
   </header>
-
   <!-- Główna zawartość -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
 
     <!-- ==================== SEKCJA 1: DASHBOARD / PULPIT ==================== -->
     <section id="tab-dashboard" class="tab-section space-y-6">
 
+      <button id="cover" hidden></button>
       <!-- Górny pasek statusu podmiany i szybkich akcji -->
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <!-- Karta licznika podmiany wody -->
         <div class="lg:col-span-2 bg-gradient-to-br from-abyss-800 to-abyss-900 border border-abyss-700 rounded-2xl p-5 shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div class="space-y-1.5">
             <div class="flex items-center gap-2">
               <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-sky-500/15 text-sky-400 text-lg">💧</span>
-              <h2 class="text-base font-semibold text-white">Harmonogram podmiany wody (20L / tydzień)</h2>
+              <h2 class="text-base font-semibold text-white" id="schedule">Podmiany</h2>
             </div>
             <p id="water-change-status-text" class="text-sm text-slate-300">Ładowanie statusu podmian...</p>
             <p id="water-change-last-details" class="text-xs text-slate-400">Ostatnia podmiana: brak wpisów</p>
           </div>
           <div class="flex flex-wrap sm:flex-col gap-2 shrink-0">
-            <button onclick="quickWaterChange20L()" class="px-4 py-2.5 rounded-xl bg-aqua-500 hover:bg-aqua-400 text-abyss-950 font-semibold text-sm transition shadow-md shadow-aqua-500/20 flex items-center justify-center gap-2">
-              <span>+</span> Zapisz dzisiejszą podmianę 20L
+            <button id="quick" onclick="quickChange()" class="px-4 py-2.5 rounded-xl bg-aqua-500 hover:bg-aqua-400 text-abyss-950 font-semibold text-sm transition shadow-md shadow-aqua-500/20 flex items-center justify-center gap-2">
+              <span>+</span> Wpisz podmianę
             </button>
             <button onclick="switchTab('params')" class="px-4 py-2 rounded-xl bg-abyss-700 hover:bg-slate-700 text-slate-200 font-medium text-xs transition text-center">
               + Dodaj nowe pomiary wody
@@ -190,22 +174,60 @@ body.viewer .species-add {display:none}
           </div>
         </div>
 
-        <!-- Karta szybkiego podsumowania obsady -->
-        <div class="bg-abyss-800 border border-abyss-700 rounded-2xl p-5 shadow-lg flex flex-col justify-between">
-          <div>
-            <div class="flex items-center justify-between mb-2">
-              <h2 class="text-base font-semibold text-white flex items-center gap-2">
-                <span>🐠</span> Stan obsady i zbiornika
-              </h2>
-              <button onclick="switchTab('tank')" class="text-xs text-aqua-400 hover:underline">Edytuj</button>
+        <!-- Karta techniczna zbiornika (edytowalna) -->
+        <div id="dashboard-specs" class="bg-abyss-900 border border-abyss-700 rounded-2xl p-5 shadow-lg space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-lg font-semibold text-white flex items-center gap-2">
+              <span>⚙️</span> Specyfikacja Techniczna
+            </h2>
+            <button onclick="toggleEditSpecs()" id="btn-edit-specs" class="px-3 py-1.5 rounded-xl bg-abyss-800 hover:bg-abyss-700 border border-abyss-700 text-xs text-aqua-400 font-medium transition">
+              Edytuj opis
+            </button>
+          </div>
+
+          <div id="specs-view" class="space-y-3 text-sm">
+            <!-- Renderowane dynamicznie -->
+          </div>
+
+          <form id="specs-edit-form" onsubmit="saveSpecs(event)" class="hidden space-y-3 text-sm">
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Model i dodatkowy opis</label>
+              <input type="text" id="spec-tank" class="w-full bg-abyss-800 border border-abyss-700 rounded-xl px-3 py-2 text-white" />
             </div>
-            <div id="dashboard-livestock-summary" class="text-sm text-slate-300 space-y-1"></div>
-          </div>
-          <div class="mt-4 pt-3 border-t border-abyss-700/70 flex items-center justify-between text-xs text-slate-400">
-            <span>Indykator CO₂: <strong class="text-emerald-400">Zielony</strong></span>
-            <span>Cel temp.: <strong class="text-aqua-400">24.0 °C</strong></span>
-          </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Podłoże i aranżacja</label>
+              <input type="text" id="spec-substrate" class="w-full bg-abyss-800 border border-abyss-700 rounded-xl px-3 py-2 text-white" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Filtracja i media</label>
+              <input type="text" id="spec-filter" class="w-full bg-abyss-800 border border-abyss-700 rounded-xl px-3 py-2 text-white" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Oświetlenie</label>
+              <input type="text" id="spec-light" class="w-full bg-abyss-800 border border-abyss-700 rounded-xl px-3 py-2 text-white" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">System CO₂</label>
+              <input type="text" id="spec-co2" class="w-full bg-abyss-800 border border-abyss-700 rounded-xl px-3 py-2 text-white" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Temperatura docelowa</label>
+              <input type="text" id="spec-temp" class="w-full bg-abyss-800 border border-abyss-700 rounded-xl px-3 py-2 text-white" />
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" onclick="toggleEditSpecs()" class="px-3 py-1.5 rounded-xl bg-abyss-800 text-slate-300 text-xs">Anuluj</button>
+              <button type="submit" class="px-4 py-1.5 rounded-xl bg-aqua-500 text-abyss-950 font-semibold text-xs">Zapisz</button>
+            </div>
+          </form>
         </div>
+
+      <div class="panel stock-panel">
+        <div class="a-row">
+          <h2>Obsada i rośliny</h2>
+          <span class="muted" id="tank-facts"></span>
+          <button type="button" class="control" id="stock-open">Opis i obsada →</button>
+        </div>
+        <div id="dashboard-livestock-summary" class="split"></div>
       </div>
 
       <!-- Kafelki ostatnich parametrów wody -->
@@ -277,7 +299,7 @@ body.viewer .species-add {display:none}
             </div>
             <div class="sm:col-span-2">
               <label class="block text-xs font-medium text-slate-300 mb-1">Notatka / Kontekst (opcjonalnie)</label>
-              <input type="text" id="input-note" placeholder="np. Przed podmianą 20L, po podaniu Dr. Fish 15 ml, testy K i Mg..." class="w-full bg-abyss-800 border border-abyss-700 rounded-xl px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-aqua-500" />
+              <input type="text" id="input-note" placeholder="np. Przed podmianą, testy K i Mg" class="w-full bg-abyss-800 border border-abyss-700 rounded-xl px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-aqua-500" />
             </div>
           </div>
 
@@ -386,7 +408,7 @@ body.viewer .species-add {display:none}
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h3 class="text-lg font-semibold text-white">Historia wszystkich pomiarów</h3>
-            <p class="text-xs text-slate-400">Wartości odbiegające od normy są automatycznie podświetlane kolorem</p>
+            <p class="text-xs text-slate-400">Kolory wskazują odchylenia od normy. <span class="owner text-aqua-400">Kliknij wynik, kreskę, datę lub notatkę, aby edytować.</span></p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <input type="text" id="table-search" oninput="renderMeasurementsTable()" placeholder="Szukaj po dacie lub notatce..." class="bg-abyss-800 border border-abyss-700 rounded-xl px-3 py-2 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-aqua-500" />
@@ -432,59 +454,13 @@ body.viewer .species-add {display:none}
     <section id="tab-tank" class="tab-section hidden space-y-6">
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
 
-        <!-- Karta techniczna zbiornika (edytowalna) -->
-        <div class="bg-abyss-900 border border-abyss-700 rounded-2xl p-5 shadow-lg space-y-4">
-          <div class="flex items-center justify-between">
-            <h2 class="text-lg font-semibold text-white flex items-center gap-2">
-              <span>⚙️</span> Specyfikacja Techniczna
-            </h2>
-            <button onclick="toggleEditSpecs()" id="btn-edit-specs" class="px-3 py-1.5 rounded-xl bg-abyss-800 hover:bg-abyss-700 border border-abyss-700 text-xs text-aqua-400 font-medium transition">
-              Edytuj opis
-            </button>
-          </div>
-
-          <div id="specs-view" class="space-y-3 text-sm">
-            <!-- Renderowane dynamicznie -->
-          </div>
-
-          <form id="specs-edit-form" onsubmit="saveSpecs(event)" class="hidden space-y-3 text-sm">
-            <div>
-              <label class="block text-xs text-slate-400 mb-1">Zbiornik i wymiary</label>
-              <input type="text" id="spec-tank" class="w-full bg-abyss-800 border border-abyss-700 rounded-xl px-3 py-2 text-white" />
-            </div>
-            <div>
-              <label class="block text-xs text-slate-400 mb-1">Podłoże i aranżacja</label>
-              <input type="text" id="spec-substrate" class="w-full bg-abyss-800 border border-abyss-700 rounded-xl px-3 py-2 text-white" />
-            </div>
-            <div>
-              <label class="block text-xs text-slate-400 mb-1">Filtracja i media</label>
-              <input type="text" id="spec-filter" class="w-full bg-abyss-800 border border-abyss-700 rounded-xl px-3 py-2 text-white" />
-            </div>
-            <div>
-              <label class="block text-xs text-slate-400 mb-1">Oświetlenie</label>
-              <input type="text" id="spec-light" class="w-full bg-abyss-800 border border-abyss-700 rounded-xl px-3 py-2 text-white" />
-            </div>
-            <div>
-              <label class="block text-xs text-slate-400 mb-1">System CO₂</label>
-              <input type="text" id="spec-co2" class="w-full bg-abyss-800 border border-abyss-700 rounded-xl px-3 py-2 text-white" />
-            </div>
-            <div>
-              <label class="block text-xs text-slate-400 mb-1">Temperatura docelowa</label>
-              <input type="text" id="spec-temp" class="w-full bg-abyss-800 border border-abyss-700 rounded-xl px-3 py-2 text-white" />
-            </div>
-            <div class="flex justify-end gap-2 pt-2">
-              <button type="button" onclick="toggleEditSpecs()" class="px-3 py-1.5 rounded-xl bg-abyss-800 text-slate-300 text-xs">Anuluj</button>
-              <button type="submit" class="px-4 py-1.5 rounded-xl bg-aqua-500 text-abyss-950 font-semibold text-xs">Zapisz</button>
-            </div>
-          </form>
-        </div>
-
         <div class="bg-abyss-900 border border-abyss-700 rounded-2xl p-5 space-y-4">
           <div class="flex items-center justify-between">
             <h2 class="font-semibold text-white">🐟 Obsada zbiornika</h2>
             <span id="total-livestock-badge" class="text-sm text-aqua-400"></span>
           </div>
           <div id="livestock-list"></div>
+          <button type="button" class="species-add" onclick="library('livestock')">Wybierz z biblioteki</button>
           <button type="button" class="species-add" onclick="editSpecies('livestock')">+ Dodaj do obsady</button>
         </div>
         <div class="bg-abyss-900 border border-abyss-700 rounded-2xl p-5 space-y-4">
@@ -493,7 +469,18 @@ body.viewer .species-add {display:none}
             <span id="plants-count-badge" class="text-sm text-emerald-400"></span>
           </div>
           <div id="plants-list"></div>
+          <button type="button" class="species-add" onclick="library('plants')">Wybierz z biblioteki</button>
           <button type="button" class="species-add" onclick="editSpecies('plants')">+ Dodaj roślinę</button>
+        </div>
+        <div class="panel gear-wide">
+          <div class="a-row"><h2>Technika w akwarium</h2>
+          <button class="control owner" onclick="library('equipment')">+ Wybierz sprzęt</button></div>
+          <div class="tiles" id="equipment"></div>
+        </div>
+        <div class="panel gear-wide">
+          <div class="a-row"><h2>Podłoża i hardscape</h2>
+          <button class="control owner" onclick="library('materials')">+ Wybierz materiały</button></div>
+          <div class="tiles" id="materials"></div>
         </div>
       </div>
     </section>
@@ -545,11 +532,11 @@ body.viewer .species-add {display:none}
             </div>
             <div>
               <label class="block text-xs font-medium text-slate-300 mb-1">Podmiana wody (w litrach, wpisz 0 jeśli sam zabieg)</label>
-              <input type="number" id="maint-liters" value="20" min="0" max="125" step="1" required class="w-full bg-abyss-800 border border-abyss-700 rounded-xl px-3 py-2 text-sm text-white focus:border-aqua-500 focus:outline-none" />
+              <input type="number" id="maint-liters" value="0" min="0" step="any" required class="w-full bg-abyss-800 border border-abyss-700 rounded-xl px-3 py-2 text-sm text-white focus:border-aqua-500 focus:outline-none" />
             </div>
             <div>
               <label class="block text-xs font-medium text-slate-300 mb-1">Podane preparaty / nawozy</label>
-              <input type="text" id="maint-supplements" placeholder="np. INVITAL Dr. Fish 15 ml, szyszki olchy..." class="w-full bg-abyss-800 border border-abyss-700 rounded-xl px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-aqua-500 focus:outline-none" />
+              <input type="text" id="maint-supplements" placeholder="Nazwa i podana ilość" class="w-full bg-abyss-800 border border-abyss-700 rounded-xl px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-aqua-500 focus:outline-none" />
             </div>
             <div>
               <label class="block text-xs font-medium text-slate-300 mb-1">Uwagi / obserwacje</label>
@@ -578,13 +565,53 @@ body.viewer .species-add {display:none}
       </div>
     </section>
 
+<section id="tab-album" class="tab-section hidden panel">
+  <div class="a-row"><h2>Historia zdjęć</h2><button class="control primary owner" id="new-photo">+ Dodaj zdjęcia</button></div>
+  <div id="album" class="tiles"></div>
+</section>
+<section id="tab-library" class="tab-section hidden panel">
+  <div class="a-row"><h2>Wspólna biblioteka</h2><button id="new-entry" class="control primary owner">+ Dodaj własną pozycję</button></div>
+  <div class="tools"><select class="a-input" id="kind" aria-label="Kategoria"></select>
+  <select id="manufacturer" class="a-input" aria-label="Producent"></select>
+  <select id="subgroup" class="a-input" aria-label="Typ pozycji"></select>
+  <input class="a-input" type="search" id="find" placeholder="Szukaj, np. eSHa EXIT, 50 W, neon…" aria-label="Szukaj w bibliotece"></div>
+  <label id="volume-wrap" hidden>Wielkość akwarium (l) <input class="a-input" type="number" step="any" min="0.1" id="litre-filter" placeholder="np. 30"></label>
+  <p class="muted" id="library-info"></p><div id="catalog" class="tiles"></div>
+</section>
+<section id="tab-dose" class="tab-section hidden space-y-5">
+  <div class="split">
+    <div class="panel">
+      <h2>Przelicznik z etykiety</h2>
+      <label class="field">Preparat w tym akwarium<select id="product" class="a-input"></select></label>
+      <div class="triple">
+        <label class="field">Dawka<input type="number" id="amount" class="a-input" step="any" min="0"></label>
+        <label class="field">Jednostka<select class="a-input" id="unit"></select></label>
+        <label class="field">Na ile litrów<input id="per" class="a-input" type="number" min="0" step="any"></label>
+      </div>
+      <label class="field">Podstawa obliczeń<select id="basis" class="a-input">
+        <option value="net">Woda w akwarium (netto)</option><option value="change">Woda do podmiany</option><option value="manual">Inna objętość</option>
+      </select></label>
+      <label class="field">Objętość wody (l)<input type="number" class="a-input" id="volume" step="any" min="0"></label>
+      <p class="muted">Użyj proporcji dla konkretnego preparatu i etapu podanej na etykiecie. Przelicznik mnoży proporcję przez litry wody. Nie dobiera terapii ani częstotliwości.</p>
+    </div>
+    <div class="panel">
+      <h2 id="dose-title"></h2>
+      <div id="dose-card"></div>
+      <div id="dose-result" aria-live="polite"></div><p id="formula" class="muted"></p><p id="dose-notes"></p>
+      <div class="actions"><button id="record-dose" class="control primary owner">Przenieś do wpisu pielęgnacji</button>
+      <button class="control" id="get-products">Biblioteka preparatów</button></div>
+    </div>
+  </div>
+  <div class="panel"><div class="a-row"><h2>Moje preparaty</h2><button class="control owner" id="assign-product">+ Wybierz z biblioteki</button></div><div class="tiles" id="products"></div></div>
+</section>
+<dialog id="edit-box" class="a-dialog" aria-labelledby="box-title"><form id="edit-form"></form></dialog>
   </main>
 
   <!-- Stopka z eksportem / importem JSON -->
   <footer class="bg-abyss-900 border-t border-abyss-800 mt-10">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-4">
       <div class="text-xs text-slate-400 text-center sm:text-left">
-        Publiczny dziennik akwarium. Właściciel zatwierdza wpisy przyciskiem „Opublikuj zmiany”. (<code class="text-slate-300">localStorage</code>). Rób okresową kopię zapasową pliku JSON.
+        Eksport obejmuje wszystkie akwaria, bibliotekę i zdjęcia.
       </div>
       <div class="flex flex-wrap items-center justify-center gap-2.5">
         <button onclick="exportDataJSON()" class="px-3.5 py-2 rounded-xl bg-abyss-800 hover:bg-abyss-700 border border-abyss-700 text-xs font-medium text-aqua-400 transition flex items-center gap-1.5">
@@ -594,17 +621,12 @@ body.viewer .species-add {display:none}
           <span>⬆️</span> Importuj dane (JSON)
           <input type="file" id="import-json-input" accept=".json" onchange="importDataJSON(event)" class="hidden" />
         </label>
-        <button onclick="resetToDefaults()" class="px-3 py-2 rounded-xl bg-abyss-800 hover:bg-rose-950/60 border border-abyss-700 hover:border-rose-800 text-xs text-slate-400 hover:text-rose-300 transition">
-          Przywróć domyślne
-        </button>
       </div>
     </div>
   </footer>
 
   <!-- Logika aplikacji -->
   <script>
-    const STORAGE_KEY = 'aquael_optiset_125_data_v1';
-
     // Definicje parametrów i progów oceny dla zbiornika roślinnego towarzyskiego
     const PARAM_META = {
       temp: { label: 'Temperatura', short: 'Temp', unit: '°C', evaluate: (v) => (v >= 23 && v <= 25.5) ? 'ok' : (v >= 22 && v <= 27 ? 'warn' : 'bad'), ideal: '23.5–25.0 °C' },
@@ -686,18 +708,6 @@ body.viewer .species-add {display:none}
     let dashboardChartInstance = null;
     let paramsChartInstance = null;
 
-    function loadData() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return getDefaultData();
-        const parsed = JSON.parse(raw);
-        return { ...getDefaultData(), ...parsed };
-      } catch (e) {
-        console.error('Błąd odczytu localStorage:', e);
-        return getDefaultData();
-      }
-    }
-
     function saveData() {
       window.dispatchEvent(new Event('journal-changed'));
     }
@@ -745,6 +755,11 @@ body.viewer .species-add {display:none}
 
     // Przełączanie zakładek
     function switchTab(tabName) {
+      activeTab=tabName;
+      hidePreview();
+      if (tabName==='album') renderAlbum();
+      if (tabName==='library') renderLibrary();
+      if (tabName==='dose') renderDose();
       document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
       document.getElementById(`tab-${tabName}`).classList.remove('hidden');
 
@@ -787,44 +802,9 @@ body.viewer .species-add {display:none}
 
     // ==================== RENDEROWANIE DASHBOARDU ====================
     function renderDashboard() {
-      // 1. Status podmian wody
-      const waterChanges = getSortedMaintenance().filter(m => Number(m.liters) > 0);
-      const statusText = document.getElementById('water-change-status-text');
-      const lastDetails = document.getElementById('water-change-last-details');
-
-      if (waterChanges.length === 0) {
-        statusText.innerHTML = `<span class="text-amber-400 font-medium">Brak zapisanych podmian wody.</span> Zaplanuj pierwszą podmianę 20L.`;
-        lastDetails.textContent = 'Kliknij przycisk obok po wykonaniu podmiany.';
-      } else {
-        const last = waterChanges[0];
-        const lastDate = new Date(last.date + 'T00:00:00');
-        const today = new Date();
-        today.setHours(0, 0, 0, 0);
-        const diffDays = Math.floor((today - lastDate) / (1000 * 60 * 60 * 24));
-
-        if (diffDays <= 0) {
-          statusText.innerHTML = `<span class="text-emerald-400 font-semibold">Podmiana wykonana dzisiaj!</span> Kolejna za 7 dni.`;
-        } else if (diffDays < 6) {
-          statusText.innerHTML = `Od ostatniej podmiany minęło <strong class="text-aqua-400">${diffDays} dni</strong>. Następna za <strong>${7 - diffDays} dni</strong>.`;
-        } else if (diffDays === 6 || diffDays === 7) {
-          statusText.innerHTML = `<span class="text-amber-400 font-semibold">Czas na cotygodniową podmianę 20L!</span> (Minęło ${diffDays} dni)`;
-        } else {
-          statusText.innerHTML = `<span class="text-rose-400 font-semibold">Zaległa podmiana wody!</span> Minęło już <strong>${diffDays} dni</strong> od ostatniej podmiany.`;
-        }
-        lastDetails.textContent = `Ostatnia podmiana: ${last.date} (${last.liters}L) ${last.supplements ? '• ' + last.supplements : ''}`;
-      }
-
-      // 2. Podsumowanie obsady na pulpicie
-      const activeFish = appData.livestock.filter(l => l.status === 'active');
-      const plannedFish = appData.livestock.filter(l => l.status === 'planned');
-      const summaryEl = document.getElementById('dashboard-livestock-summary');
-      summaryEl.innerHTML = activeFish.map(item =>
-        `<div class="flex justify-between text-xs sm:text-sm">
-          <span class="text-slate-300 break-words min-w-0 pr-2">${escapeText(item.name)}</span>
-          <span class="font-semibold text-white shrink-0">${item.count} szt.</span>
-        </div>`
-      ).join('') + (plannedFish.length ? `<div class="pt-1.5 mt-1.5 border-t border-abyss-700/60 text-xs text-aqua-400">Planowane: ${plannedFish.map(p => `${escapeText(p.name)} (${p.count} szt.)`).join(', ')}</div>` : '');
-
+      renderSchedule();
+      renderSpecs();
+      drawStock();
       // 3. Kafelki ostatnich parametrów
       const sorted = getSortedMeasurements();
       const latest = sorted[0] || null;
@@ -866,7 +846,7 @@ body.viewer .species-add {display:none}
                 <span class="w-2 h-2 rounded-full ${dotClass}" title="Norma: ${meta.ideal}"></span>
               </div>
               <div class="text-lg sm:text-xl font-bold text-white">
-                ${hasVal ? val : '—'} <span class="text-xs font-normal text-slate-400">${hasVal ? meta.unit : ''}</span>
+                ${hasVal ? escapeText(val) : '—'} <span class="text-xs font-normal text-slate-400">${hasVal ? meta.unit : ''}</span>
               </div>
               <div class="text-[11px] text-slate-400 mt-1 truncate">Cel: ${meta.ideal}</div>
             </div>
@@ -877,25 +857,10 @@ body.viewer .species-add {display:none}
       renderDashboardChart();
     }
 
-    // Szybki przycisk zapisu podmiany 20L z pulpitu
-    function quickWaterChange20L() {
-      const todayStr = new Date().toISOString().split('T')[0];
-      appData.maintenance.push({
-        id: Date.now(),
-        date: todayStr,
-        liters: 20,
-        supplements: 'INVITAL Dr. Fish (opcjonalnie)',
-        notes: 'Szybki zapis cotygodniowej podmiany 20L z pulpitu'
-      });
-      saveData();
-      renderDashboard();
-      showToast('Zapisano dzisiejszą podmianę 20L!');
-    }
-
     // ==================== WYKRESY (CHART.JS) ====================
     function buildChart(canvasId, paramKey, existingChart) {
       const ctx = document.getElementById(canvasId);
-      if (!ctx) return null;
+      if (!ctx || !window.Chart) return null;
       if (existingChart) existingChart.destroy();
 
       const chronological = [...appData.measurements]
@@ -1047,7 +1012,7 @@ body.viewer .species-add {display:none}
       let cls = 'text-slate-200';
       if (status === 'warn') cls = 'text-amber-300 font-semibold bg-amber-500/10';
       if (status === 'bad') cls = 'text-rose-300 font-bold bg-rose-500/20';
-      return `<td class="py-2.5 px-2.5 ${cls}">${val}</td>`;
+      return `<td class="py-2.5 px-2.5 ${cls}">${escapeText(val)}</td>`;
     }
 
     function rowHasAlert(row) {
@@ -1083,9 +1048,9 @@ body.viewer .species-add {display:none}
       const cols = ['temp', 'ph', 'kh', 'gh', 'nh4', 'no2', 'no3', 'po4', 'fe', 'k', 'mg', 'o2', 'cu', 'sio2'];
       tbody.innerHTML = rows.map(row => `
         <tr class="hover:bg-abyss-800/60 transition">
-          <td class="py-2.5 px-3 font-medium text-aqua-400">${row.date}</td>
+          <td class="py-2.5 px-3 font-medium text-aqua-400">${escapeText(row.date)}</td>
           ${cols.map(c => formatCell(c, row[c])).join('')}
-          <td class="py-2.5 px-3 text-slate-300 max-w-xs truncate" title="${row.note || ''}">${row.note || '—'}</td>
+          <td class="py-2.5 px-3 text-slate-300 max-w-xs truncate">${escapeText(row.note || '—')}</td>
           <td class="py-2.5 px-3 text-right">
             <button onclick="deleteMeasurement(${row.id})" class="text-slate-400 hover:text-rose-400 transition px-2 py-1 rounded-lg hover:bg-rose-950/40" title="Usuń wpis">
               🗑️
@@ -1093,15 +1058,36 @@ body.viewer .species-add {display:none}
           </td>
         </tr>
       `).join('');
+      if (isOwner) {
+        const keys = ['date', ...cols, 'note'];
+        rows.forEach((row, i) => {
+          const cells = tbody.rows[i].cells;
+          keys.forEach((key, j) => {
+            const cell = cells[j];
+            const button = element('button', cell.textContent, 'reading-edit');
+            button.type = 'button';
+            const name = PARAM_META[key]?.short || (key === 'date' ? 'Data' : 'Notatka');
+            button.title = 'Edytuj · ' + name + ' · ' + row.date;
+            button.setAttribute('aria-label', button.title + ' · ' + (row[key] ?? 'brak wyniku'));
+            button.onclick = () => editReading(row, key);
+            cell.replaceChildren(button);
+            cell.classList.add('reading-cell');
+          });
+        });
+      }
     }
 
     // ==================== OPIS I OBSADA ZBIORNIKA ====================
-    function renderTankDetails() {
+    function renderSpecs() {
       // Specyfikacja techniczna
-      const s = appData.specs;
+      const s = {...appData.specs};
+      if (!s.tank) s.tank = appData.name;
+      for (const key of ['filter','light','co2','temp','substrate']) {
+        if (!s[key]) s[key] = '—';
+      }
       document.getElementById('specs-view').innerHTML = `
         <div class="p-3 rounded-xl bg-abyss-800/70 border border-abyss-700/60">
-          <div class="text-xs text-slate-400">Zbiornik</div>
+          <div class="text-xs text-slate-400">Model i opis</div>
           <div class="font-medium text-white mt-0.5">${escapeText(s.tank)}</div>
         </div>
         <div class="p-3 rounded-xl bg-abyss-800/70 border border-abyss-700/60">
@@ -1126,13 +1112,16 @@ body.viewer .species-add {display:none}
         </div>
       `;
 
-      // Obsada
-      const activeTotal = appData.livestock
-        .filter(i => i.status === 'active')
+    }
+
+    function renderTankDetails() {
+      const activeTotal = stockGroup('active')
         .reduce((sum, item) => sum + Number(item.count || 0), 0);
       document.getElementById('total-livestock-badge').textContent = `${activeTotal} szt. aktywnych`;
 
       renderSpecies();
+      assigned('equipment');
+      assigned('materials');
     }
 
     function toggleEditSpecs() {
@@ -1167,7 +1156,8 @@ body.viewer .species-add {display:none}
       };
       saveData();
       toggleEditSpecs();
-      renderTankDetails();
+      drawHeader();
+      renderSpecs();
       showToast('Zaktualizowano opis techniczny zbiornika.');
     }
 
@@ -1224,7 +1214,9 @@ body.viewer .species-add {display:none}
     });
 
     function speciesLabel(item) {
-      const hasPhoto = typeof item.photo === 'string' && item.photo.startsWith('data:image/jpeg;base64,');
+      const original = item;
+      item = withPreview(original);
+      const hasPhoto = item !== original || (typeof item.photo === 'string' && item.photo.startsWith('data:image/jpeg;base64,'));
       const label = document.createElement(hasPhoto ? 'button' : 'div');
       label.className = 'species-label';
       const name = document.createElement('strong');
@@ -1285,7 +1277,7 @@ body.viewer .species-add {display:none}
       const livestock = document.getElementById('livestock-list');
       livestock.replaceChildren();
       for (const [status, caption] of [['active', 'W zbiorniku'], ['planned', 'Planowane']]) {
-        const group = appData.livestock.filter(item => item.status === status);
+        const group = stockGroup(status);
         if (!group.length) continue;
         const heading = document.createElement('h3');
         heading.className = 'species-group';
@@ -1328,13 +1320,13 @@ body.viewer .species-add {display:none}
       editor.showModal();
     }
 
-    async function smallPhoto(file) {
+    async function smallPhoto(file, maxSize = 640) {
       const url = URL.createObjectURL(file);
       try {
         const image = new Image();
         image.src = url;
         await image.decode();
-        const scale = Math.min(1, 640 / Math.max(image.naturalWidth, image.naturalHeight));
+        const scale = Math.min(1, maxSize / Math.max(image.naturalWidth, image.naturalHeight));
         const canvas = document.createElement('canvas');
         canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
         canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
@@ -1387,6 +1379,7 @@ body.viewer .species-add {display:none}
       const name = fields.displayName.value.trim();
       if (!name) return fields.displayName.focus();
       const entry = item || { id: Date.now() };
+      if (entry.name !== name || photo) delete entry.sample;
       entry.name = name;
       entry.latinName = fields.latin.value.trim();
       if (photo) entry.photo = photo;
@@ -1396,6 +1389,7 @@ body.viewer .species-add {display:none}
         entry.status = fields.state.value;
       }
       if (!item) appData[kind].push(entry);
+      rememberSpecies(journal,kind,entry);
       finishSpeciesEdit();
     };
 
@@ -1453,14 +1447,14 @@ body.viewer .species-add {display:none}
         <div class="p-4 rounded-xl bg-abyss-800/80 border border-abyss-700 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div class="space-y-1">
             <div class="flex items-center gap-2.5 flex-wrap">
-              <span class="text-sm font-semibold text-aqua-400">${item.date}</span>
+              <span class="text-sm font-semibold text-aqua-400">${escapeText(item.date)}</span>
               ${item.liters > 0
-                ? `<span class="px-2.5 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30 text-xs font-medium">💧 Podmiana ${item.liters}L</span>`
+                ? `<span class="px-2.5 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30 text-xs font-medium">💧 Podmiana ${escapeText(item.liters)}L</span>`
                 : `<span class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-xs font-medium">🧪 Zabieg / Nawożenie</span>`
               }
             </div>
-            ${item.supplements ? `<div class="text-xs text-emerald-300 font-medium">Preparaty: ${item.supplements}</div>` : ''}
-            ${item.notes ? `<div class="text-xs sm:text-sm text-slate-300">${item.notes}</div>` : ''}
+            ${item.supplements ? `<div class="text-xs text-emerald-300 font-medium">Preparaty: ${escapeText(item.supplements)}</div>` : ''}
+            ${item.notes ? `<div class="text-xs sm:text-sm text-slate-300">${escapeText(item.notes)}</div>` : ''}
           </div>
           <button onclick="deleteMaintenance(${item.id})" class="self-end sm:self-center text-slate-400 hover:text-rose-400 px-2.5 py-1.5 rounded-lg hover:bg-rose-950/40 transition text-xs" title="Usuń wpis">
             🗑️ Usuń
@@ -1471,13 +1465,13 @@ body.viewer .species-add {display:none}
 
     // ==================== EKSPORT / IMPORT / RESET ====================
     function exportDataJSON() {
-      const dataStr = JSON.stringify(appData, null, 2);
+      const dataStr = JSON.stringify(packJournal(journal), null, 2);
       const blob = new Blob([dataStr], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      const today = new Date().toISOString().split('T')[0];
+      const today = todayLocal();
       a.href = url;
-      a.download = `aquael_optiset_125_kopia_${today}.json`;
+      a.download = `akwaria_v2_${today}.json`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -1485,56 +1479,29 @@ body.viewer .species-add {display:none}
       showToast('Wyeksportowano kopię zapasową JSON!');
     }
 
-    function importDataJSON(event) {
+    async function importDataJSON(event) {
       const file = event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        try {
-          const imported = JSON.parse(e.target.result);
-          if (!imported.measurements || !imported.specs) {
-            throw new Error('Nieprawidłowa struktura pliku.');
-          }
-          appData = { ...getDefaultData(), ...imported };
-          saveData();
-          renderDashboard();
-          renderMeasurementsTable();
-          renderTankDetails();
-          renderMaintenanceList();
-          showToast('Pomyślnie wczytano dane z kopii JSON!');
-        } catch (err) {
-          showToast('Błąd importu pliku JSON – sprawdź poprawność pliku.', 'error');
-        }
-        event.target.value = '';
-      };
-      reader.readAsText(file);
+      if (!file || !isOwner) return;
+      event.target.value = '';
+      try {
+        const input = JSON.parse(await file.text());
+        const next = readJournal(input);
+        if (publishing || !isOwner) return;
+        if (!confirm('Zastąpić cały otwarty dziennik z biblioteką? Liczba akwariów w pliku: ' + next.tanks.length + '.')) return;
+        journal = next;
+        activateTank(journal.tanks[0]);
+        saveData();
+        showToast('Wczytano kopię wszystkich danych.');
+      } catch {
+        showToast('Nie udało się odczytać kopii dziennika.', 'error');
+      }
     }
-
-    function resetToDefaults() {
-      openConfirmModal(
-        'Przywróć ustawienia domyślne',
-        'Czy na pewno chcesz zresetować wszystkie dane do stanu początkowego? Upewnij się, że masz kopię zapasową JSON.',
-        () => {
-          appData = getDefaultData();
-          saveData();
-          renderDashboard();
-          renderMeasurementsTable();
-          renderTankDetails();
-          renderMaintenanceList();
-          showToast('Przywrócono dane domyślne zbiornika.');
-        }
-      );
-    }
-
-    // Inicjalizacja aplikacji po załadowaniu DOM
-    window.addEventListener('DOMContentLoaded', () => {
-      const todayStr = new Date().toISOString().split('T')[0];
-      document.getElementById('input-date').value = todayStr;
-      document.getElementById('maint-date').value = todayStr;
-      renderDashboard();
-    });
   </script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./catalog.js"></script>
+  <script src="./model.js"></script>
+  <script src="./guides.js"></script>
+  <script src="./aquarium.js"></script>
   <script src="./cloud.js"></script>
 </body>
 </html>

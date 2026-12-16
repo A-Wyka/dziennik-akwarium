@@ -4,10 +4,9 @@ const OWNER_UID = '5de8f75f-5232-4356-909a-b167b2d37921';
 
 const journalTable = 'aquarium_journal';
 const bar = document.createElement('section');
-bar.style.cssText =
-  'padding:12px 16px;background:#102633;color:white;' +
-  'display:flex;align-items:center;gap:12px;flex-wrap:wrap';
-
+bar.id='cloud-bar';
+bar.className='a-row';
+const testing=['localhost','127.0.0.1','[::1]',''].includes(location.hostname);
 bar.innerHTML = `
   <span id="cloud-status" role="status">Ładowanie dziennika…</span>
   <button type="button" id="cloud-login" hidden>Zaloguj się jako właściciel</button>
@@ -49,6 +48,7 @@ let conflicted = false;
 
 function showJournal(visible) {
   mainEl.hidden = !visible;
+  byId('tank-tools').hidden=!visible;
   footerEl.hidden = !visible;
   navButtons.forEach(button => { button.hidden = !visible; });
 }
@@ -68,7 +68,7 @@ function updatePublishButton() {
 function markChanged() {
   if (!isOwner) return;
   dirty = true;
-  if (!conflicted) setStatus('Masz zmiany oczekujące na publikację.');
+  if (!conflicted) setStatus(testing?'Test lokalny · Zapisz zmiany w tej przeglądarce.':'Zmiany czekają na publikację we wszystkich akwariach.');
   updatePublishButton();
 }
 
@@ -121,16 +121,25 @@ logoutBtn.onclick = async () => {
 publishBtn.onclick = async () => {
   if (!isOwner || !dirty || publishing || conflicted) return;
 
+  if (!testing && !confirm('Udostępnić publicznie wszystkie akwaria, zdjęcia, wpisy i bibliotekę?')) return;
   publishing = true;
   updatePublishButton();
   mainEl.inert = true;
   footerEl.inert = true;
-  setStatus('Publikowanie…');
+  document.querySelector('header').inert = true;
+  setStatus(testing?'Zapisywanie…':'Publikowanie…');
 
   try {
+    const payload = packJournal(journal);
+    if (testing) {
+      await localCopy(payload);
+      dirty=false;
+      setStatus('Test lokalny · Zapisano w tej przeglądarce.');
+      return;
+    }
     const { data: saved, error } = await db
       .from(journalTable)
-      .update({ data: appData, revision: revision + 1 })
+      .update({ data: payload, revision: revision + 1 })
       .eq('id', 1)
       .eq('revision', revision)
       .select('revision')
@@ -156,12 +165,52 @@ publishBtn.onclick = async () => {
     publishing = false;
     mainEl.inert = false;
     footerEl.inert = false;
+    document.querySelector('header').inert = false;
     updatePublishButton();
   }
 };
 
+function localCopy(payload) {
+  return new Promise((resolve,reject)=>{
+    const open=indexedDB.open('aquarium-preview-v2',1);
+    open.onupgradeneeded=()=>open.result.createObjectStore('journal');
+    open.onerror=()=>reject(open.error);
+    open.onsuccess=()=>{
+      const storeDB=open.result;
+      const tx=storeDB.transaction('journal',payload?'readwrite':'readonly');
+      const table=tx.objectStore('journal');
+      const request=payload ? table.put(payload,'preview') : table.get('preview');
+      tx.oncomplete=()=>{storeDB.close();resolve(request.result);};
+      tx.onabort=()=>{storeDB.close();reject(tx.error);};
+    };
+  });
+}
+
+async function startPreview() {
+  let data=await localCopy();
+  let label='Zapis z tej przeglądarki';
+  if (!data) {
+    try {
+      const reader=window.supabase.createClient(PROJECT_URL,PUBLISHABLE_KEY,{
+        auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}
+      });
+      const result=await reader.from(journalTable).select('data').eq('id',1).single();
+      data=result.data?.data;
+    } catch { data=null; }
+    label=data?'Kopia opublikowanych danych':'Przykładowe dane · wczytaj własny eksport JSON';
+  }
+  isOwner=true;
+  document.body.classList.remove('viewer');
+  showJournal(true);
+  loadJournal(data || getDefaultData());
+  publishBtn.textContent='Zapisz lokalnie';
+  setStatus('Test lokalny · '+label);
+  updatePublishButton();
+}
+
 async function startJournal() {
   try {
+    if (testing) return await startPreview();
     db = window.supabase.createClient(PROJECT_URL, PUBLISHABLE_KEY);
 
     const { data: auth, error: authError } = await db.auth.getSession();
@@ -185,10 +234,10 @@ async function startJournal() {
       return;
     }
 
-    appData = row.data ?? getDefaultData();
+
     document.body.classList.toggle('viewer', !isOwner);
     showJournal(true);
-    switchTab('dashboard');
+    loadJournal(row.data ?? getDefaultData());
 
     if (!row.data) {
       dirty = true;

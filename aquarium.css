@@ -1,0 +1,93 @@
+[hidden],body.viewer .owner,body.viewer #tab-params>div:first-child,body.viewer #tab-maintenance>.grid>div:first-child{display:none!important}
+body.viewer #tab-maintenance>.grid>div:last-child{grid-column:1/-1}
+body {overflow-wrap:anywhere}
+header .shell,.shell{max-width:80rem;margin:auto;padding:1rem 2rem}
+header .shell{display:grid;gap:1rem}
+#tank-title{font-size:clamp(1.3rem,3vw,1.8rem);font-weight:700;color:white;letter-spacing:-.03em}
+#tank-meta,.muted,.field{color:#aac0ce;font-size:.9rem}
+.a-row,.actions,.tools,.tabs{display:flex;align-items:center;gap:.65rem;flex-wrap:wrap}
+.a-row{justify-content:space-between}
+.tabs{gap:.35rem}
+.tabs button,.control,#cloud-login,#cloud-publish,#cloud-logout{font-size:.92rem;font-weight:550;padding:.62rem .95rem;border-radius:.7rem;line-height:1.35}
+.tabs button:not(.bg-aqua-500){color:#c0d3de}
+.control{background:#193446;color:#e3f2f7}
+.control:hover,.tabs button:not(.bg-aqua-500):hover{background:#245166}
+.control.primary{background:#2dd4bf;color:#062328}
+.control.primary:hover{background:#5eead4}
+.control.danger{color:#ffb1b8}
+.control:disabled{opacity:.55}
+.panel,.a-dialog,.tile{border:1px solid #203b4d;border-radius:1rem;background:#0b1822;padding:1.25rem;color:#f0f7fa;min-width:0}
+.panel h2,.a-dialog h2{font-size:1.22rem;font-weight:650}
+.panel h3,.tile h3{font-size:1rem;font-weight:600}
+.panel> * + *, .a-dialog form> * + *{margin-top:1rem}
+.a-dialog {position:fixed;inset:0;margin:auto;max-height:91dvh;overflow:auto;width:min(94vw,36rem);color-scheme:dark;overscroll-behavior:contain}
+.a-dialog::backdrop{background:#000b;backdrop-filter:blur(3px)}
+.field{display:grid;gap:.35rem;min-width:0;align-content:start}
+.a-input{min-width:0;width:100%;background:#102637;border:1px solid #2c4a60;color:#f2fbff;font-size:1rem;border-radius:.65rem;padding:.65rem .75rem;line-height:1.4;color-scheme:dark}
+.tools .a-input{width:auto;max-width:100%;flex:1}
+.a-input:focus,.control:focus-visible{outline:2px solid #2dd4bf;outline-offset:2px}
+.split,.triple,.tiles{display:grid;gap:1rem;grid-template-columns:repeat(2,minmax(0,1fr))}
+.triple{grid-template-columns:repeat(3,minmax(0,1fr))}
+.tiles{grid-template-columns:repeat(auto-fill,minmax(min(100%,245px),1fr))}
+.tile{display:flex;flex-direction:column;gap:.55rem;padding:1rem;background:#102331}
+.tile .actions{margin-top:auto;padding-top:.45rem}
+.tile .control{font-size:.86rem;padding:.55rem .7rem}
+.tile img,.a-dialog img{border-radius:.7rem;object-fit:contain;width:100%;height:10rem;background:#06121b}
+.tile button:has(img){width:100%;cursor:zoom-in}
+#album .tile img{object-fit:cover;height:13rem}
+#cover{position:relative;width:100%;overflow:hidden;border-radius:1.1rem;background:#06121b;text-align:left}
+#cover img{width:100%;max-height:25rem;object-fit:contain}
+#cover span{position:absolute;bottom:.6rem;left:.7rem;border-radius:.6rem;padding:.45rem .8rem;background:#04101bd6;color:white;font-size:.9rem}
+.accent,#dose-result{color:#5eead4}
+#dose-result{font-size:1.65rem;letter-spacing:-.02em;font-weight:650}
+#tank-picker{min-width:10rem;max-width:min(100%,21rem)}
+#tank-header{min-width:0;flex:1 1 17rem}
+#cloud-status{flex:1 1 16rem}
+#cloud-bar{padding:.55rem max(1rem,calc((100% - 76rem)/2));background:#102633;font-size:.9rem}
+#tab-tank .gear-wide{grid-column:1/-1}
+#tab-tank .gear-wide:empty{display:none}
+@media(max-width:720px){
+  header .shell,.shell{padding:1rem}
+  .split{grid-template-columns:minmax(0,1fr)}
+  .triple{gap:.45rem}
+  .tabs{display:grid;grid-template-columns:repeat(3,1fr)}
+  .tabs button{padding:.65rem .3rem;font-size:.85rem}
+  .tools{width:100%}
+  #tank-picker{width:100%;max-width:100%;flex-basis:100%}
+  .panel,.a-dialog{padding:1rem}
+  .a-input{padding:.6rem .45rem}
+}
+#tab-library .tools{margin:1rem 0 .55rem}
+#tab-library .tools .a-input{flex:1 1 11rem;min-width:0}
+#tab-library #find{flex:2 1 14rem}
+#library-info{margin-bottom:1rem}
+.tile img[src^="./podglad/"]{background:white}
+.tile h3{overflow-wrap:anywhere}
+@media(max-width:540px){#tab-library .tools .a-input{flex-basis:100%}}
+#volume-wrap:not([hidden]){display:flex;align-items:center;gap:.8rem;margin:.75rem 0;color:#a8c1cf;font-size:.92rem}
+#litre-filter{max-width:8rem}
+#catalog .tile:has(i) img{background:#06121b}
+.stock-panel .split{gap:1.75rem;margin-top:.85rem}
+.stock-panel section{min-width:0}
+.stock-panel h3{margin:.75rem 0 .25rem;color:#c0d8e2;font-weight:600}
+.stock-panel h3 span{font-size:.9rem}
+.stock-row{display:flex;align-items:center;gap:.7rem;border-top:1px solid #203848;padding:.52rem 0;font-size:.92rem}
+.stock-row b{white-space:nowrap;color:#c3faf0;font-weight:600}
+.stock-row .species-label em{font-size:.82rem;margin-top:.04rem}
+.product-info{overflow-wrap:anywhere;line-height:1.5;font-size:.91rem;color:#dae9f0}
+.product-info p{margin:.45rem 0}
+.product-info summary,.product-info a{cursor:pointer;color:#57e4d3;font-weight:550}
+.product-info a{display:block;width:fit-content;padding:.2rem 0;text-decoration:underline;text-underline-offset:3px}
+.product-info details{border-top:1px solid #284353;padding-top:.6rem;margin-top:.65rem}
+.product-info .caution{color:#ffda90;font-size:.86rem}
+#dose-card .product-info{padding:.75rem 1rem;background:#102633;border-radius:.85rem;margin:.8rem 0}
+@media(min-width:850px){#tab-library:has(.product-info) .tiles,#products{grid-template-columns:repeat(auto-fill,minmax(280px,1fr));align-items:start}}
+@media(max-width:720px){.stock-panel .split{grid-template-columns:1fr;gap:.5rem}}
+
+.stock-scroll{overflow-y:auto;scrollbar-gutter:stable;scrollbar-width:thin;scrollbar-color:#35887f #102431;padding-right:.5rem}
+.stock-scroll:focus-visible{outline:2px solid #2dd4bf;outline-offset:3px}
+.stock-panel h3 small{margin-left:auto;font-size:.76rem;font-weight:400}
+.stock-row .species-label{min-width:0;overflow-wrap:anywhere}
+#measurements-tbody td.reading-cell{padding:0}
+.reading-edit{display:block;width:100%;padding:.75rem .625rem;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-height:44px;border-radius:.35rem}
+.reading-edit:hover,.reading-edit:focus-visible{background:#14b8a624;outline:1px solid #2dd4bf;outline-offset:-2px}
