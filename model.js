@@ -41,7 +41,7 @@ function starterCatalog() {
   return presets.map(([kind,group,name],index) => ({id:uid(),kind,group,name,sample:index+1,unit:'ml'}));
 }
 
-const catalogRevision = 23;
+const catalogRevision = 24;
 function addCatalogUpdate(book) {
   for (const tank of book.tanks) {
     tank.materials ??= [];
@@ -62,7 +62,9 @@ function addCatalogUpdate(book) {
   const existing = new Set(book.catalog.map(key));
   for (const preset of aquariumPresets) {
     if (previous >= (preset.revision || 21) || existing.has(key(preset))) continue;
-    if (preset.latinName && scientific.has(preset.kind+':'+normalize(preset.latinName))) continue;
+    // Colour varieties share a species name. Match these by variety instead.
+    if (preset.variety && [preset.variety, preset.latinName+' '+preset.variety].some(name=>existing.has(key({...preset,name})))) continue;
+    if (!preset.variety && preset.latinName && scientific.has(preset.kind+':'+normalize(preset.latinName))) continue;
     book.catalog.push({...preset,id:uid()});
     existing.add(key(preset));
   }

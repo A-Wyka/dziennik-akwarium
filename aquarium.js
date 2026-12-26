@@ -9,9 +9,9 @@ const format = value => value.toLocaleString('pl-PL',{maximumSignificantDigits:1
 const litres = value => format(value) + ' l';
 const groups = {
   products:productTypes,
-  materials:['Podłoże aktywne','Bazalt','Piasek','Substrat','Dekoracja naturalna','Kamienie lawowe','Tło na tylną szybę','Inne'],
+  materials:['Podłoże aktywne','Bazalt','Piasek','Żwir','Substrat','Kratka pod podłoże','Dekoracja naturalna','Kamienie lawowe','Tło na tylną szybę','Inne'],
   kits:['Zestaw'],
-  equipment:['Filtr zewnętrzny','Filtr wewnętrzny','Filtr','Grzałka','Oświetlenie','Zestaw CO₂','CO₂','Napowietrzanie','Sterowanie','Inne'],
+  equipment:['Filtr zewnętrzny','Filtr wewnętrzny','Filtr','Grzałka','Termometr','Oświetlenie','Zestaw CO₂','CO₂','Napowietrzanie','Sterowanie','Inne'],
   livestock:['Ryba','Krewetka','Ślimak','Inne'], plants:['Roślina','Mech','Inne']
 };
 
@@ -379,7 +379,7 @@ function entryEditor(kind,original=null,local=false) {
   });
 }
 function materialAmount(item) {
-  const unit=item.measure || (['Dekoracja naturalna','Tło na tylną szybę'].includes(item.group)?'szt.':item.group==='Podłoże aktywne'?'l':'kg');
+  const unit=item.measure || (['Dekoracja naturalna','Tło na tylną szybę','Kratka pod podłoże'].includes(item.group)?'szt.':item.group==='Podłoże aktywne'?'l':'kg');
   return group(field('qty','Ilość',item.qty || item.defaultQty || 1,'number',true),field('measure','Jednostka',unit,['kg','g','l','ml','szt.']));
 }
 function assignEntry(entry) {
@@ -418,6 +418,13 @@ function rangeCaption(entry) {
   if (!r) return '';
   return (r[0] ? r[0]+'–' : r[2] ? 'poniżej ' : 'do ')+r[1]+' l';
 }
+function catalogLink(label,url) {
+  const link=element('a',label+' ↗','underline');
+  link.href=url;
+  link.target='_blank';
+  link.rel='noopener noreferrer';
+  return link;
+}
 function catalogTile(entry,local) {
   const tile=element('article',null,'tile');
   const shown=withPreview(entry);
@@ -425,13 +432,7 @@ function catalogTile(entry,local) {
   if (shown!==entry) {
     const caption=element('p','Zdjęcie poglądowe','muted');
     const source=catalogPhotoSources[entry.sample];
-    if (source) {
-      const link=element('a','źródło ↗','underline');
-      link.href=source;
-      link.target='_blank';
-      link.rel='noopener noreferrer';
-      caption.append(' · ',link);
-    }
+    if (source) caption.append(' · ',catalogLink('źródło',source));
     tile.append(caption);
   }
   const heading=entry.name+(entry.qty?' × '+format(entry.qty)+(entry.measure?' '+entry.measure:''):'');
@@ -445,6 +446,8 @@ function catalogTile(entry,local) {
   if (entry.kind==='products') tile.append(infoBlock(entry));
   if (entry.amount && entry.per) tile.append(element('p','Własna proporcja · '+format(entry.amount)+' '+entry.unit+' / '+litres(entry.per),'accent'));
   if (entry.note) tile.append(element('p',entry.note,'muted'));
+  const productLink=Number.isInteger(entry.sample) && catalogProductLinks[entry.sample];
+  if (productLink) tile.append(catalogLink('Karta produktu',productLink));
   const actions=element('div',null,'actions');
   if (local && entry.kind==='products') actions.append(control('Przelicz',()=>{
     byId('product').value=entry.id;
@@ -484,7 +487,7 @@ function filterMenu(id,entries,caption) {
 }
 function renderLibrary() {
   const kind=byId('kind').value;
-  const simplify = v => v.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('ł','l').replaceAll('×','x').replace(/[^a-z0-9]/g,'');
+  const simplify = v => v.toLowerCase().replaceAll('spacegrid','scapegrid').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('ł','l').replaceAll('×','x').replace(/[^a-z0-9]/g,'');
   const terms=byId('find').value.trim().split(/\s+/).map(simplify);
   const equipment=kind==='equipment';
   byId('volume-wrap').hidden=!equipment;
