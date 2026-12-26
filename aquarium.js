@@ -9,7 +9,7 @@ const format = value => value.toLocaleString('pl-PL',{maximumSignificantDigits:1
 const litres = value => format(value) + ' l';
 const groups = {
   products:productTypes,
-  materials:['Podłoże aktywne','Bazalt','Piasek','Substrat','Dekoracja naturalna','Inne'],
+  materials:['Podłoże aktywne','Bazalt','Piasek','Substrat','Dekoracja naturalna','Kamienie lawowe','Tło na tylną szybę','Inne'],
   kits:['Zestaw'],
   equipment:['Filtr zewnętrzny','Filtr wewnętrzny','Filtr','Grzałka','Oświetlenie','Zestaw CO₂','CO₂','Napowietrzanie','Sterowanie','Inne'],
   livestock:['Ryba','Krewetka','Ślimak','Inne'], plants:['Roślina','Mech','Inne']
@@ -379,8 +379,8 @@ function entryEditor(kind,original=null,local=false) {
   });
 }
 function materialAmount(item) {
-  const unit=item.measure || (item.group==='Dekoracja naturalna'?'szt.':item.group==='Podłoże aktywne'?'l':'kg');
-  return group(field('qty','Ilość',item.qty || 1,'number',true),field('measure','Jednostka',unit,['kg','g','l','ml','szt.']));
+  const unit=item.measure || (['Dekoracja naturalna','Tło na tylną szybę'].includes(item.group)?'szt.':item.group==='Podłoże aktywne'?'l':'kg');
+  return group(field('qty','Ilość',item.qty || item.defaultQty || 1,'number',true),field('measure','Jednostka',unit,['kg','g','l','ml','szt.']));
 }
 function assignEntry(entry) {
   const kind=entry.kind;
@@ -422,7 +422,18 @@ function catalogTile(entry,local) {
   const tile=element('article',null,'tile');
   const shown=withPreview(entry);
   if (shown.photo) tile.append(photoButton(shown,entry.name));
-  if (shown!==entry) tile.append(element('p','Zdjęcie poglądowe','muted'));
+  if (shown!==entry) {
+    const caption=element('p','Zdjęcie poglądowe','muted');
+    const source=catalogPhotoSources[entry.sample];
+    if (source) {
+      const link=element('a','źródło ↗','underline');
+      link.href=source;
+      link.target='_blank';
+      link.rel='noopener noreferrer';
+      caption.append(' · ',link);
+    }
+    tile.append(caption);
+  }
   const heading=entry.name+(entry.qty?' × '+format(entry.qty)+(entry.measure?' '+entry.measure:''):'');
   tile.append(element('h3',heading));
   if (tankRange(entry)) tile.append(element('p','Akwarium · '+rangeCaption(entry),'accent'));
@@ -473,7 +484,7 @@ function filterMenu(id,entries,caption) {
 }
 function renderLibrary() {
   const kind=byId('kind').value;
-  const simplify = v => v.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('ł','l').replace(/[^a-z0-9]/g,'');
+  const simplify = v => v.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('ł','l').replaceAll('×','x').replace(/[^a-z0-9]/g,'');
   const terms=byId('find').value.trim().split(/\s+/).map(simplify);
   const equipment=kind==='equipment';
   byId('volume-wrap').hidden=!equipment;

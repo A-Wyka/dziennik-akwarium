@@ -41,6 +41,7 @@ function starterCatalog() {
   return presets.map(([kind,group,name],index) => ({id:uid(),kind,group,name,sample:index+1,unit:'ml'}));
 }
 
+const catalogRevision = 23;
 function addCatalogUpdate(book) {
   for (const tank of book.tanks) {
     tank.materials ??= [];
@@ -49,7 +50,7 @@ function addCatalogUpdate(book) {
       if (entry.group==='Filtr' && [1,5].includes(entry.sample)) entry.group='Filtr wewnętrzny';
     }
   }
-  if (book.catalogRevision >= 22) return;
+  if (book.catalogRevision >= catalogRevision) return;
   const previous = book.catalogRevision || 0;
   for (const entry of book.catalog) {
     if (entry.group==='Filtr' && [1,5].includes(entry.sample)) entry.group='Filtr wewnętrzny';
@@ -65,7 +66,7 @@ function addCatalogUpdate(book) {
     book.catalog.push({...preset,id:uid()});
     existing.add(key(preset));
   }
-  book.catalogRevision=22;
+  book.catalogRevision=catalogRevision;
 }
 
 function rememberSpecies(book,kind,item) {

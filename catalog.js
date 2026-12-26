@@ -1942,9 +1942,229 @@ const aquariumPresets = [
     "sample": 267,
     "revision": 22,
     "unit": "g"
+  },
+  {
+    "kind": "equipment",
+    "group": "Oświetlenie",
+    "name": "INVITAL Lumium WRGB30 25 cm 6 W",
+    "sample": 268,
+    "revision": 23,
+    "note": "Lampa LED do akwarium o długości 30–45 cm. Sterownik pozwala przyciemnić światło i włączyć tryb nocny."
+  },
+  {
+    "kind": "equipment",
+    "group": "Oświetlenie",
+    "name": "INVITAL Lumium WRGB45 40 cm 11 W",
+    "sample": 269,
+    "revision": 23,
+    "note": "Lampa LED do akwarium o długości 45–60 cm. Rozstaw podpórek można dopasować do zbiornika."
+  },
+  {
+    "kind": "equipment",
+    "group": "Oświetlenie",
+    "name": "INVITAL Lumium WRGB60 55 cm 16 W",
+    "sample": 270,
+    "revision": 23,
+    "note": "Lampa LED do akwarium o długości 60–75 cm. Ma regulowane nóżki i ręczny ściemniacz."
+  },
+  {
+    "kind": "equipment",
+    "group": "Oświetlenie",
+    "name": "INVITAL Lumium WRGB80 70 cm 19 W",
+    "sample": 271,
+    "revision": 23,
+    "note": "Lampa LED do akwarium o długości 75–100 cm. Rozstaw podpórek można dopasować do zbiornika."
+  },
+  {
+    "kind": "equipment",
+    "group": "Oświetlenie",
+    "name": "INVITAL Lumium WRGB100 85 cm 23 W",
+    "sample": 272,
+    "revision": 23,
+    "note": "Lampa LED do akwarium o długości 90–115 cm. Przesuwane nóżki opierają się na krawędziach szyb."
+  },
+  {
+    "kind": "equipment",
+    "group": "Oświetlenie",
+    "name": "Chihiros WRGB II Slim 60 45 W",
+    "sample": 273,
+    "revision": 23,
+    "note": "Lampa LED do akwarium roślinnego. W aplikacji My Chihiros ustawisz barwę i harmonogram świecenia.",
+    "brand": "Chihiros"
+  },
+  {
+    "kind": "equipment",
+    "group": "Oświetlenie",
+    "name": "Twinstar 600E III 40 W",
+    "sample": 274,
+    "revision": 23,
+    "note": "Lampa LED do akwarium roślinnego o długości 60 cm. Wersja ze stałymi nóżkami.",
+    "brand": "Twinstar"
+  },
+  {
+    "kind": "equipment",
+    "group": "Napowietrzanie",
+    "name": "INVITAL Miniaturowy piezoelektryczny silnik napowietrzający",
+    "sample": 275,
+    "revision": 23,
+    "note": "Napowietrzacz o wydajności 18 l/h. W zestawie kamień napowietrzający, wężyk i uchwyt na szybę."
+  },
+  {
+    "kind": "equipment",
+    "group": "Napowietrzanie",
+    "name": "Aquael OxyBoost AP-100 Plus",
+    "sample": 276,
+    "revision": 23,
+    "note": "Napowietrzacz z jednym wylotem. Wydajność 100 l/h, moc 2,2 W."
+  },
+  {
+    "kind": "equipment",
+    "group": "Napowietrzanie",
+    "name": "Tetra APS 100",
+    "sample": 277,
+    "revision": 23,
+    "note": "Napowietrzacz z jednym wylotem i regulatorem przepływu. Wydajność 100 l/h."
+  },
+  {
+    "kind": "equipment",
+    "group": "Napowietrzanie",
+    "name": "Eheim Air Pump 200",
+    "sample": 278,
+    "revision": 23,
+    "note": "Napowietrzacz z dwoma niezależnie regulowanymi wylotami po 100 l/h i dwoma dyfuzorami."
+  },
+  {
+    "kind": "equipment",
+    "group": "Napowietrzanie",
+    "name": "JBL ProSilent a200",
+    "sample": 279,
+    "revision": 23,
+    "note": "Napowietrzacz o wydajności 200 l/h z regulacją przepływu."
+  },
+  {
+    "kind": "materials",
+    "group": "Kamienie lawowe",
+    "name": "Wio Darwin Black Lava 1,5 kg",
+    "sample": 280,
+    "revision": 23,
+    "note": "Czarna lawa wulkaniczna w drobnych kawałkach. Nadaje się do wykończenia podstawy większych skał.",
+    "brand": "Wio",
+    "measure": "kg",
+    "defaultQty": 1.5
+  },
+  {
+    "kind": "materials",
+    "group": "Kamienie lawowe",
+    "name": "Wio Darwin Black Lava Stone Box 6 kg",
+    "sample": 281,
+    "revision": 23,
+    "note": "Zestaw czarnych skał z porowatej lawy do budowy głównej części aranżacji.",
+    "brand": "Wio",
+    "measure": "kg",
+    "defaultQty": 6
+  },
+  {
+    "kind": "materials",
+    "group": "Kamienie lawowe",
+    "name": "ADA Unzan Stone S",
+    "sample": 282,
+    "revision": 23,
+    "note": "Skała wulkaniczna o górskim kształcie. Rozmiar S, pojedynczy kamień.",
+    "measure": "szt."
+  },
+  {
+    "kind": "materials",
+    "group": "Kamienie lawowe",
+    "name": "ADA KUMU ST-09 Black Lava Stone 150 g",
+    "sample": 283,
+    "revision": 23,
+    "note": "Drobne kawałki czarnej lawy do miniaturowych aranżacji i wypełniania szczelin.",
+    "measure": "g",
+    "defaultQty": 150
+  },
+  {
+    "kind": "materials",
+    "group": "Kamienie lawowe",
+    "name": "Czerwona lawa wulkaniczna 1 kg",
+    "sample": 284,
+    "revision": 23,
+    "note": "Porowate kamienie o czerwono-brązowej barwie. Do budowy skalnych kompozycji i mocowania mchów.",
+    "measure": "kg"
+  },
+  {
+    "kind": "materials",
+    "group": "Tło na tylną szybę",
+    "name": "Aqua Nova Tło na tylną szybę dwustronne rośliny/ocean 60 × 30 cm",
+    "sample": 285,
+    "revision": 23,
+    "note": "Po jednej stronie gęsta roślinność, po drugiej błękitna woda i skaliste wybrzeże.",
+    "measure": "szt."
+  },
+  {
+    "kind": "materials",
+    "group": "Tło na tylną szybę",
+    "name": "Juwel Poster 1 S 60 × 30 cm",
+    "sample": 286,
+    "revision": 23,
+    "note": "Tło dwustronne z podwodnym krajobrazem i motywem skalnym.",
+    "measure": "szt."
+  },
+  {
+    "kind": "materials",
+    "group": "Tło na tylną szybę",
+    "name": "Juwel Poster 2 L 100 × 50 cm",
+    "sample": 287,
+    "revision": 23,
+    "note": "Tło dwustronne z dwiema podwodnymi scenami w odcieniach błękitu.",
+    "measure": "szt."
+  },
+  {
+    "kind": "materials",
+    "group": "Tło na tylną szybę",
+    "name": "Juwel Poster 3 S 60 × 30 cm",
+    "sample": 288,
+    "revision": 23,
+    "note": "Jednolite tło dwustronne. Jedna strona jest czarna, druga biała.",
+    "measure": "szt."
+  },
+  {
+    "kind": "materials",
+    "group": "Tło na tylną szybę",
+    "name": "Juwel Poster 4 L 100 × 50 cm",
+    "sample": 289,
+    "revision": 23,
+    "note": "Tło dwustronne z aranżacją roślinną po jednej stronie i strukturą skały po drugiej.",
+    "measure": "szt."
   }
 ];
+const catalogPhotoSources = {
+  "268": "https://cdn.invital.pl/upload/78391-1001531201.jpg",
+  "269": "https://allegro.pl/produkt/invital-lumium-wrgb45-40-cm-11-w-lampa-led-wrgb-do-akwarium-roslinnego-f56d35fd-53a1-45f5-a806-32c66df4b303",
+  "270": "https://allegro.pl/produkt/oswietlenie-do-akwarium-invital-diody-led-16-w-55-cm-87ded452-2f64-44e9-9396-e486759ff1bf",
+  "271": "https://www.rajzaigracke.hr/invital-lumium-wrgb80-70-cm-19w-p439948",
+  "272": "https://www.ceneo.pl/189718298",
+  "273": "https://www.rajhraciek.sk/chihiros-wrgb-ii-slim-60-45w-60-80cm-s-kontrolerom-p439915",
+  "274": "https://fishyhub.com/product-detail/twinstar-light-600e-iii-planted-aquarium-led-6956",
+  "275": "https://allegro.pl/oferta/invital-miniaturowy-piezoelektryczny-silnik-napowietrzajacy-12036582355",
+  "276": "https://www.aquario.pl/pl/pompy-napowietrzajace/13041-aquael-oxyboost-plus-ap-100-napowietrzacz--5905546190961.html",
+  "277": "https://allegro.pl/oferta/tetra-aps-100-napowietrzacz-do-akwarium-do-50-100l-13527429378",
+  "278": "https://www.teichpoint.de/eheim-air-pump-air-pump-200",
+  "279": "https://www.aquaristikshop.com/aquaristic/JBL-ProSilent-a200/126652/",
+  "280": "https://www.wio.eco/product/darwin-black-nano-stone",
+  "281": "https://www.pond-planet.co.uk/products/wio-darwin-black-lava-stone-box-set-6kg",
+  "282": "https://www.aquasabi.com/ADA-Unzan-Stones-Size-S",
+  "283": "https://www.plantedaquaria.ca/products/ada-kumu-st-09-black-lava-stone-150g",
+  "284": "https://akwarium24.pl/akwarystyka-slodkowodna/tla-ozdoby/dekoracje/ozdoby-i-rosliny-sztuczne/lawa-czerwona-1kg-skala-kamien-do-akwarium",
+  "285": "https://allegro.pl/oferta/tlo-dwustronne-2x-fototapeta-do-akwarium-60x30cm-plants-ocean-s-aqua-nova-16693395994",
+  "286": "https://www.aquasabi.de/Juwel-Poster-1-60-x-30-cm-S",
+  "287": "https://acquarioshop.it/it/decorazioni/1880-poster-2-juwel.html",
+  "288": "https://www.seaviewaquarium.com.au/shop/item/juwel-background-poster-3-blackwhite-s-60x30cm-86253",
+  "289": "https://www.juwel-aquarium.co.uk/equipment/decoration/poster/poster-4"
+};
 const equipmentLimits = {
+  "Aquael OxyBoost AP-100 Plus": [0, 100, true],
+  "Tetra APS 100": [50, 100],
+  "JBL ProSilent a200": [50, 300],
   "Aquael FAN 2 Plus": [
     100,
     150
