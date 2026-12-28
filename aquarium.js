@@ -419,7 +419,7 @@ function entryEditor(kind,original=null,local=false) {
     field('title','Nazwa',item.name,'text',true),
     field('group','Typ',item.group,groups[kind])
   ];
-  if (!biological) fieldsList.push(field('brand','Producent',brandOf(item)));
+  if (kind!=='livestock') fieldsList.push(field('brand','Producent',brandOf(item)));
   if (kind==='kits') fieldsList.push(
     group(field('length','Długość (cm)',item.length,'number',true),field('width','Szerokość (cm)',item.width,'number',true),field('height','Wysokość (cm)',item.height,'number',true)),
     field('nominal','Pojemność katalogowa (l)',item.nominal,'number',true)
@@ -438,7 +438,7 @@ function entryEditor(kind,original=null,local=false) {
     if (kind==='products' && Boolean(v.amount)!==Boolean(v.per)) throw Error('Wpisz ilość i liczbę litrów razem.');
     if (v.qty && (!v.measure || v.measure==='szt.') && !Number.isInteger(Number(v.qty))) throw Error('Podaj pełną liczbę urządzeń.');
     const updated={kind,name:v.title,group:v.group,note:v.note,photo:v.photo||(v.clear?'':item.photo||'')};
-    if (!biological) updated.brand=v.brand;
+    if (kind!=='livestock') updated.brand=v.brand;
     if (kind==='kits') {
       for (const key of ['length','width','height','nominal']) updated[key]=Number(v[key]);
     }
@@ -515,7 +515,10 @@ function catalogTile(entry,local) {
   if (entry.kind==='kits') {
     tile.append(element('p',litres(entry.nominal)+' · '+[entry.length,entry.width,entry.height].map(format).join(' × ')+' cm','accent'));
   }
-  if (entry.group && entry.kind!=='kits') tile.append(element('p',entry.group,'muted'));
+  if (entry.group && entry.kind!=='kits') {
+    const groupLabel=entry.kind==='plants' && entry.brand ? entry.group+' · '+entry.brand : entry.group;
+    tile.append(element('p',groupLabel,'muted'));
+  }
   if (entry.kind==='products') tile.append(infoBlock(entry));
   if (entry.amount && entry.per) tile.append(element('p','Własna proporcja · '+format(entry.amount)+' '+entry.unit+' / '+litres(entry.per),'accent'));
   if (entry.note) tile.append(element('p',entry.note,'muted'));
@@ -555,7 +558,7 @@ function filterMenu(id,entries,caption) {
   const values=[...new Set(entries.filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pl'));
   const current=values.includes(select.value)?select.value:'';
   setOptions(select,[['',caption],...values.map(v=>[v,v])],current);
-  select.hidden=values.length<2 && !current;
+  select.hidden=values.length+(entries.some(v=>!v) ? 1 : 0)<2 && !current;
   return current;
 }
 function renderLibrary() {

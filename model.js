@@ -89,7 +89,7 @@ function technicalSpecs(tank) {
   });
 }
 
-const catalogRevision = 25;
+const catalogRevision = 26;
 function addCatalogUpdate(book) {
   for (const tank of book.tanks) {
     tank.materials ??= [];
@@ -106,6 +106,15 @@ function addCatalogUpdate(book) {
   }
   const normalize = text => String(text || '').toLowerCase().replace(/[^a-z0-9ąćęłńóśźż]/g,'');
   const key = item => item.kind + ':' + normalize(item.name);
+  // Match existing plant cards without replacing the owner's photo, name or notes.
+  const plantCards=book.catalog.filter(item=>item.kind==='plants' && !item.sample);
+  for (const preset of aquariumPresets.filter(p=>p.kind==='plants' && p.revision===25)) {
+    const card=plantCards.find(item=>item.latinName
+      ? normalize(item.latinName)===normalize(preset.latinName)
+      : key(item)===key(preset));
+    if (!card || (card.brand && card.brand!==preset.brand)) continue;
+    for (const prop of ['brand','group','latinName','note','sample']) card[prop] ||= preset[prop];
+  }
   const scientific = new Set(book.catalog.filter(item=>item.latinName).map(item=>item.kind+':'+normalize(item.latinName)));
   const existing = new Set(book.catalog.map(key));
   for (const preset of aquariumPresets) {
