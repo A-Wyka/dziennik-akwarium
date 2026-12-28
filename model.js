@@ -41,7 +41,55 @@ function starterCatalog() {
   return presets.map(([kind,group,name],index) => ({id:uid(),kind,group,name,sample:index+1,unit:'ml'}));
 }
 
-const catalogRevision = 24;
+const specFields = [
+  ['tank','Model i opis'], ['filter','Filtracja'], ['light','Oświetlenie'],
+  ['heater','Grzałka'], ['co2','System CO₂'], ['temp','Temperatura docelowa'],
+  ['thermometer','Termometr'], ['air','Napowietrzanie'], ['controller','Sterowanie'],
+  ['other','Pozostała technika'], ['substrate','Podłoże i aranżacja'], ['products','Preparaty']
+];
+
+function linkedSpecs(tank) {
+  const groups = new Map([
+    ['Filtr','filter'], ['Filtr wewnętrzny','filter'], ['Filtr zewnętrzny','filter'],
+    ['Oświetlenie','light'], ['Grzałka','heater'], ['Termometr','thermometer'],
+    ['CO₂','co2'], ['Zestaw CO₂','co2'], ['Napowietrzanie','air'], ['Sterowanie','controller']
+  ]);
+  const result = {};
+  const add = (key,text) => { (result[key] ??= []).push(text); };
+  add('tank',tank.kit?.name ? [tank.kit.name,tank.kit.note].filter(Boolean).join(' · ') : tank.name);
+  for (const item of tank.equipment) {
+    add(groups.get(item.group) || 'other',item.qty>1 ? item.qty+' × '+item.name : item.name);
+  }
+  for (const item of tank.materials) {
+    // The catalog name may end in a package size. Show the actual quantity in this tank.
+    const name=item.measure==='szt.' ? item.name : item.name.replace(/\s+(?:·\s*)?\d+(?:[.,]\d+)?\s*(kg|g|l|ml)$/i,'');
+    add('substrate',name+' ('+item.qty.toLocaleString('pl-PL',{maximumSignificantDigits:10})+' '+item.measure+')');
+  }
+  for (const item of tank.products) add('products',item.name);
+  return result;
+}
+
+// Keep legacy text available for editing, without reviving it after the last item is detached.
+function rememberLinkedSpecs(tank) {
+  for (const key of Object.keys(linkedSpecs(tank))) {
+    if (key==='tank' || !tank.specs[key] || tank.specModes?.[key]) continue;
+    tank.specModes ??= {};
+    tank.specModes[key]='auto';
+  }
+}
+
+function technicalSpecs(tank) {
+  const linked=linkedSpecs(tank);
+  return specFields.map(([key,title])=>{
+    const draft=String(tank.specs[key] ?? '');
+    const auto=(linked[key] || []).join('\n');
+    const mode=tank.specModes?.[key];
+    const manual=key==='temp' || (mode ? mode==='manual' : !!draft && (key==='tank' || !auto));
+    return {key,title,draft,auto,manual,value:manual ? draft : auto};
+  });
+}
+
+const catalogRevision = 25;
 function addCatalogUpdate(book) {
   for (const tank of book.tanks) {
     tank.materials ??= [];
@@ -153,6 +201,9 @@ function readJournal(input) {
         if (kind === 'livestock' && (!Number.isInteger(item.count) || item.count<0)) fail();
       }
     }
+    if (tank.specModes != null && (typeof tank.specModes!=='object' || Array.isArray(tank.specModes) ||
+        Object.values(tank.specModes).some(mode=>!['auto','manual'].includes(mode)))) fail();
+    rememberLinkedSpecs(tank);
   }
   return book;
 }

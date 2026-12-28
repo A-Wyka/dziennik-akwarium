@@ -44,13 +44,13 @@
 #tab-tank > .grid > div {min-width:0}
 #dashboard-specs h2, #tab-tank h2 {font-size:1.08rem;line-height:1.4}
 #tab-tank .justify-between {flex-wrap:wrap;gap:.65rem}
-#specs-view:not(.hidden), #specs-edit-form:not(.hidden) {
+#specs-view {
   display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem
 }
-#specs-view > div, #specs-edit-form > div {margin:0;overflow-wrap:anywhere}
-#specs-edit-form > :last-child {grid-column:1/-1}
-#specs-view > div:nth-child(2) {grid-column:1/-1;order:1}
-#specs-view > div:nth-child(5) {grid-column:span 2}
+#specs-view > div {margin:0;min-width:0;overflow-wrap:anywhere}
+.spec-wide {grid-column:1/-1}
+.spec-value {white-space:pre-line}
+.a-dialog textarea.spec-auto {color:#80dfd3}
 .species-row {
   display:flex;gap:.7rem;align-items:center;padding:.85rem 0;
   border-bottom:1px solid #203443;min-width:0;flex-wrap:wrap
@@ -96,16 +96,15 @@ body.viewer .species-add {display:none}
 #photo-hover img {width:100%;height:min(14rem,40vh);object-fit:contain;border-radius:.6rem}
 @media(max-width:850px) {
   #tab-tank > .grid {grid-template-columns:minmax(0,1fr)}
-  #specs-view:not(.hidden),#specs-edit-form:not(.hidden) {grid-template-columns:repeat(2,minmax(0,1fr))}
-  #specs-view > div:nth-child(5) {grid-column:auto}
+  #specs-view {grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:540px) {
-  #specs-view:not(.hidden),#specs-edit-form:not(.hidden) {grid-template-columns:minmax(0,1fr)}
+  #specs-view {grid-template-columns:minmax(0,1fr)}
   #dashboard-specs, #tab-tank > .grid > div {padding:1rem}
   .species-label {flex-basis:9rem}
 }
 </style>
-<link rel="stylesheet" href="./aquarium.css?v=2.5.4">
+<link rel="stylesheet" href="./aquarium.css?v=2.5.5">
 </head>
 <body class="bg-abyss-950 text-slate-100 font-sans antialiased min-h-screen flex flex-col selection:bg-aqua-500 selection:text-abyss-950">
 
@@ -180,7 +179,7 @@ body.viewer .species-add {display:none}
             <h2 class="text-lg font-semibold text-white flex items-center gap-2">
               <span>⚙️</span> Specyfikacja Techniczna
             </h2>
-            <button onclick="toggleEditSpecs()" id="btn-edit-specs" class="px-3 py-1.5 rounded-xl bg-abyss-800 hover:bg-abyss-700 border border-abyss-700 text-xs text-aqua-400 font-medium transition">
+            <button onclick="editSpecs()" id="btn-edit-specs" class="px-3 py-1.5 rounded-xl bg-abyss-800 hover:bg-abyss-700 border border-abyss-700 text-xs text-aqua-400 font-medium transition">
               Edytuj opis
             </button>
           </div>
@@ -189,36 +188,6 @@ body.viewer .species-add {display:none}
             <!-- Renderowane dynamicznie -->
           </div>
 
-          <form id="specs-edit-form" onsubmit="saveSpecs(event)" class="hidden space-y-3 text-sm">
-            <div>
-              <label class="block text-xs text-slate-400 mb-1">Model i dodatkowy opis</label>
-              <input type="text" id="spec-tank" class="w-full bg-abyss-800 border border-abyss-700 rounded-xl px-3 py-2 text-white" />
-            </div>
-            <div>
-              <label class="block text-xs text-slate-400 mb-1">Podłoże i aranżacja</label>
-              <input type="text" id="spec-substrate" class="w-full bg-abyss-800 border border-abyss-700 rounded-xl px-3 py-2 text-white" />
-            </div>
-            <div>
-              <label class="block text-xs text-slate-400 mb-1">Filtracja i media</label>
-              <input type="text" id="spec-filter" class="w-full bg-abyss-800 border border-abyss-700 rounded-xl px-3 py-2 text-white" />
-            </div>
-            <div>
-              <label class="block text-xs text-slate-400 mb-1">Oświetlenie</label>
-              <input type="text" id="spec-light" class="w-full bg-abyss-800 border border-abyss-700 rounded-xl px-3 py-2 text-white" />
-            </div>
-            <div>
-              <label class="block text-xs text-slate-400 mb-1">System CO₂</label>
-              <input type="text" id="spec-co2" class="w-full bg-abyss-800 border border-abyss-700 rounded-xl px-3 py-2 text-white" />
-            </div>
-            <div>
-              <label class="block text-xs text-slate-400 mb-1">Temperatura docelowa</label>
-              <input type="text" id="spec-temp" class="w-full bg-abyss-800 border border-abyss-700 rounded-xl px-3 py-2 text-white" />
-            </div>
-            <div class="flex justify-end gap-2 pt-2">
-              <button type="button" onclick="toggleEditSpecs()" class="px-3 py-1.5 rounded-xl bg-abyss-800 text-slate-300 text-xs">Anuluj</button>
-              <button type="submit" class="px-4 py-1.5 rounded-xl bg-aqua-500 text-abyss-950 font-semibold text-xs">Zapisz</button>
-            </div>
-          </form>
         </div>
 
       <div class="panel stock-panel">
@@ -709,6 +678,7 @@ body.viewer .species-add {display:none}
     let paramsChartInstance = null;
 
     function saveData() {
+      rememberLinkedSpecs(appData);
       window.dispatchEvent(new Event('journal-changed'));
     }
 
@@ -1078,42 +1048,6 @@ body.viewer .species-add {display:none}
     }
 
     // ==================== OPIS I OBSADA ZBIORNIKA ====================
-    function renderSpecs() {
-      // Specyfikacja techniczna
-      const s = {...appData.specs};
-      if (!s.tank) s.tank = appData.name;
-      for (const key of ['filter','light','co2','temp','substrate']) {
-        if (!s[key]) s[key] = '—';
-      }
-      document.getElementById('specs-view').innerHTML = `
-        <div class="p-3 rounded-xl bg-abyss-800/70 border border-abyss-700/60">
-          <div class="text-xs text-slate-400">Model i opis</div>
-          <div class="font-medium text-white mt-0.5">${escapeText(s.tank)}</div>
-        </div>
-        <div class="p-3 rounded-xl bg-abyss-800/70 border border-abyss-700/60">
-          <div class="text-xs text-slate-400">Podłoże i aranżacja</div>
-          <div class="font-medium text-white mt-0.5">${escapeText(s.substrate)}</div>
-        </div>
-        <div class="p-3 rounded-xl bg-abyss-800/70 border border-abyss-700/60">
-          <div class="text-xs text-slate-400">Filtracja</div>
-          <div class="font-medium text-white mt-0.5">${escapeText(s.filter)}</div>
-        </div>
-        <div class="p-3 rounded-xl bg-abyss-800/70 border border-abyss-700/60">
-          <div class="text-xs text-slate-400">Oświetlenie</div>
-          <div class="font-medium text-white mt-0.5">${escapeText(s.light)}</div>
-        </div>
-        <div class="p-3 rounded-xl bg-abyss-800/70 border border-abyss-700/60">
-          <div class="text-xs text-slate-400">System CO₂</div>
-          <div class="font-medium text-emerald-400 mt-0.5">${escapeText(s.co2)}</div>
-        </div>
-        <div class="p-3 rounded-xl bg-abyss-800/70 border border-abyss-700/60">
-          <div class="text-xs text-slate-400">Temperatura</div>
-          <div class="font-medium text-aqua-400 mt-0.5">${escapeText(s.temp)}</div>
-        </div>
-      `;
-
-    }
-
     function renderTankDetails() {
       const activeTotal = stockGroup('active')
         .reduce((sum, item) => sum + Number(item.count || 0), 0);
@@ -1122,43 +1056,6 @@ body.viewer .species-add {display:none}
       renderSpecies();
       assigned('equipment');
       assigned('materials');
-    }
-
-    function toggleEditSpecs() {
-      const view = document.getElementById('specs-view');
-      const form = document.getElementById('specs-edit-form');
-      const isHidden = form.classList.contains('hidden');
-
-      if (isHidden) {
-        document.getElementById('spec-tank').value = appData.specs.tank;
-        document.getElementById('spec-substrate').value = appData.specs.substrate;
-        document.getElementById('spec-filter').value = appData.specs.filter;
-        document.getElementById('spec-light').value = appData.specs.light;
-        document.getElementById('spec-co2').value = appData.specs.co2;
-        document.getElementById('spec-temp').value = appData.specs.temp;
-        view.classList.add('hidden');
-        form.classList.remove('hidden');
-      } else {
-        form.classList.add('hidden');
-        view.classList.remove('hidden');
-      }
-    }
-
-    function saveSpecs(event) {
-      event.preventDefault();
-      appData.specs = {
-        tank: document.getElementById('spec-tank').value.trim(),
-        substrate: document.getElementById('spec-substrate').value.trim(),
-        filter: document.getElementById('spec-filter').value.trim(),
-        light: document.getElementById('spec-light').value.trim(),
-        co2: document.getElementById('spec-co2').value.trim(),
-        temp: document.getElementById('spec-temp').value.trim()
-      };
-      saveData();
-      toggleEditSpecs();
-      drawHeader();
-      renderSpecs();
-      showToast('Zaktualizowano opis techniczny zbiornika.');
     }
 
     function changeLivestockCount(id, delta) {
@@ -1498,10 +1395,10 @@ body.viewer .species-add {display:none}
     }
   </script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="./catalog.js?v=2.5.4"></script>
-  <script src="./model.js?v=2.5.4"></script>
-  <script src="./guides.js?v=2.5.4"></script>
-  <script src="./aquarium.js?v=2.5.4"></script>
-  <script src="./cloud.js?v=2.5.4"></script>
+  <script src="./catalog.js?v=2.5.5"></script>
+  <script src="./model.js?v=2.5.5"></script>
+  <script src="./guides.js?v=2.5.5"></script>
+  <script src="./aquarium.js?v=2.5.5"></script>
+  <script src="./cloud.js?v=2.5.5"></script>
 </body>
 </html>

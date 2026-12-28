@@ -12,7 +12,7 @@ const groups = {
   materials:['Podłoże aktywne','Bazalt','Piasek','Żwir','Substrat','Kratka pod podłoże','Dekoracja naturalna','Kamienie lawowe','Tło na tylną szybę','Inne'],
   kits:['Zestaw'],
   equipment:['Filtr zewnętrzny','Filtr wewnętrzny','Filtr','Grzałka','Termometr','Oświetlenie','Zestaw CO₂','CO₂','Napowietrzanie','Sterowanie','Inne'],
-  livestock:['Ryba','Krewetka','Ślimak','Inne'], plants:['Roślina','Mech','Inne']
+  livestock:['Ryba','Krewetka','Ślimak','Inne'], plants:['Roślina','Mech','Wątrobowiec','Glon','Inne']
 };
 
 function element(tag, text, cls) {
@@ -130,6 +130,81 @@ function imageField(oldPhoto,mandatory=false) {
   return box;
 }
 
+function renderSpecs() {
+  const view=byId('specs-view');
+  view.replaceChildren();
+  for (const {key,title,value} of technicalSpecs(appData)) {
+    if (!value && !['tank','filter','light','co2','temp','substrate'].includes(key)) continue;
+    const card=element('div',null,'p-3 rounded-xl bg-abyss-800/70 border border-abyss-700/60');
+    if (key==='substrate' || key==='products') card.classList.add('spec-wide');
+    const color=['temp','co2'].includes(key) ? 'accent' : 'text-white';
+    card.append(element('div',title,'text-xs text-slate-400'),
+      element('div',value || '—','spec-value font-medium mt-0.5 '+color));
+    view.append(card);
+  }
+}
+
+function editSpecs() {
+  const inputs=[element('p','Opis aktualizuje się po zmianie wyposażenia i materiałów. Wpisz własny tekst, aby zastąpić wybrane pole. Odznacz „Własny opis”, aby przywrócić automatyczne aktualizacje.','muted')];
+  const changes=[];
+  for (const {key,title,draft,auto,manual,value} of technicalSpecs(appData)) {
+    if (key==='temp') {
+      inputs.push(field(key,title,value));
+      continue;
+    }
+    const box=element('div',null,'field');
+    const row=element('div',null,'a-row');
+    const label=element('label',title);
+    const input=element('textarea',null,'a-input');
+    label.htmlFor=input.id='spec-'+key;
+    input.name=key;
+    input.value=value;
+    input.placeholder='Brak przypisanych pozycji';
+    const option=element('label',null,'actions cursor-pointer');
+    const custom=element('input',null,'accent-teal-400');
+    custom.type='checkbox';
+    custom.checked=manual;
+    custom.setAttribute('aria-label','Własny opis · '+title);
+    option.append(custom,'Własny opis');
+    row.append(label,option);
+    const preview=element('small',null,'spec-value');
+    let saved=draft || auto;
+    let touched=false;
+    function refresh() {
+      input.rows=Math.min(6,Math.max(1,input.value.split('\n').length,Math.ceil(input.value.length/48)));
+      preview.hidden=!custom.checked;
+      preview.textContent=!touched && !auto && !appData.specModes?.[key]
+        ? 'Ten wcześniejszy opis będzie widoczny do przypisania pozycji. Edytuj go, aby zachować go na stałe.'
+        : 'Automatycznie · '+(auto || 'brak pozycji');
+      input.classList.toggle('spec-auto',!custom.checked);
+    }
+    custom.onchange=()=>{
+      touched=true;
+      input.value=custom.checked ? saved : auto;
+      refresh();
+    };
+    input.oninput=()=>{
+      touched=true;
+      custom.checked=true;
+      saved=input.value;
+      refresh();
+    };
+    refresh();
+    box.append(row,input,preview);
+    inputs.push(box);
+    changes.push(()=>{
+      if (!touched) return;
+      appData.specModes ??= {};
+      appData.specModes[key]=custom.checked ? 'manual' : 'auto';
+      if (custom.checked) appData.specs[key]=input.value.trim();
+    });
+  }
+  openEditor('Specyfikacja · '+appData.name,inputs,values=>{
+    for (const apply of changes) apply();
+    appData.specs.temp=values.temp;
+  });
+}
+
 function drawHeader() {
   const tank=appData;
   const gross=grossLitres(tank);
@@ -146,8 +221,6 @@ function drawHeader() {
 function activateTank(tank) {
   appData=tank;
   hidePreview();
-  byId('specs-edit-form').classList.add('hidden');
-  byId('specs-view').classList.remove('hidden');
   byId('param-form').reset();
   byId('maint-date').form.reset();
   byId('maint-date').value=byId('input-date').value=todayLocal();
@@ -502,7 +575,7 @@ function renderLibrary() {
 
     const r=tankRange(entry);
     if (volume>0 && (!r || volume<r[0] || volume>r[1] || (r[2] && volume===r[1]))) return false;
-    const text=simplify([entry.name,entry.latinName,entry.group,entry.note,brandOf(entry),rangeCaption(entry),guideFor(entry)?.use].join(' '));
+    const text=simplify([entry.name,entry.latinName,entry.group,entry.group==='Mech' ? 'mchy' : '',entry.note,brandOf(entry),rangeCaption(entry),guideFor(entry)?.use].join(' '));
     return terms.every(t=>text.includes(t));
   }).sort((a,b)=>a.name.localeCompare(b.name,'pl',{numeric:true}));
   const info=kind==='kits'?'Wymiary zestawu mogą obejmować pokrywę. Po wybraniu modelu uzupełnij wodę netto.':

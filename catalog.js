@@ -2637,6 +2637,96 @@ const aquariumPresets = [
     "brand": "Nattec",
     "measure": "kg",
     "defaultQty": 2
+  },
+  {
+    "kind": "plants",
+    "group": "Mech",
+    "name": "Weeping Moss",
+    "latinName": "Vesicularia ferriei",
+    "brand": "INVITAL",
+    "sample": 342,
+    "revision": 25,
+    "note": "Kubek in vitro Ø 7 cm. Zwisające pędy najlepiej widać na wystających gałęziach korzenia."
+  },
+  {
+    "kind": "plants",
+    "group": "Glon",
+    "name": "Gałęzatka kulista L · 4–7 cm",
+    "latinName": "Aegagropila linnaei",
+    "brand": "INVITAL",
+    "sample": 343,
+    "revision": 25,
+    "note": "Cladophora aegagropila (Marimo) · 1 szt. Zielona kula z glonów. Od czasu do czasu delikatnie ją obróć, by równomiernie docierało do niej światło."
+  },
+  {
+    "kind": "plants",
+    "group": "Wątrobowiec",
+    "name": "Riccardia (Coral Moss)",
+    "latinName": "Riccardia chamedryfolia",
+    "brand": "INVITAL",
+    "sample": 344,
+    "revision": 25,
+    "note": "Kubek in vitro Ø 7 cm. Drobno rozgałęziony wątrobowiec. Zamocuj cienką warstwę na kamieniu lub korzeniu."
+  },
+  {
+    "kind": "plants",
+    "group": "Roślina",
+    "name": "Staurogyne repens · in vitro Ø 7 cm",
+    "latinName": "Staurogyne repens",
+    "brand": "INVITAL",
+    "sample": 345,
+    "revision": 25,
+    "note": "Niska roślina łodygowa na pierwszy plan. Posadź małe kępki w podłożu i przycinaj wierzchołki, aby się rozkrzewiła."
+  },
+  {
+    "kind": "plants",
+    "group": "Mech",
+    "name": "Christmas Moss",
+    "latinName": "Vesicularia montagnei",
+    "brand": "INVITAL",
+    "sample": 346,
+    "revision": 25,
+    "note": "Kubek in vitro Ø 7 cm. Trójkątne gałązki przypominają choinki. Rozłóż je cienko na korzeniu lub płaskim kamieniu."
+  },
+  {
+    "kind": "plants",
+    "group": "Mech",
+    "name": "Flame Moss",
+    "latinName": "Taxiphyllum sp. ‘Flame’",
+    "brand": "INVITAL",
+    "sample": 347,
+    "revision": 25,
+    "note": "Kubek in vitro Ø 7 cm. Skręcone pędy rosną w górę. Niewielkie kępki na skałach tworzą pionowe akcenty."
+  },
+  {
+    "kind": "plants",
+    "group": "Mech",
+    "name": "Spiky Moss",
+    "latinName": "Taxiphyllum sp. ‘Spiky’",
+    "brand": "INVITAL",
+    "sample": 348,
+    "revision": 25,
+    "note": "Kubek in vitro Ø 7 cm. Rozłożyste pędy z wyraźnymi końcówkami. Przycinaj zewnętrzną warstwę, aby światło docierało do wnętrza kępy."
+  },
+  {
+    "kind": "plants",
+    "group": "Mech",
+    "name": "Taiwan Moss",
+    "latinName": "Taxiphyllum alternans",
+    "brand": "INVITAL",
+    "sample": 349,
+    "revision": 25,
+    "note": "Kubek in vitro Ø 7 cm. Delikatnie rozgałęzione pędy układają się w płaskie warstwy. Nadaje się do obsadzania gałęzi i siatek."
+  },
+  {
+    "kind": "plants",
+    "group": "Mech",
+    "name": "Singapore Moss",
+    "latinName": "Vesicularia dubyana",
+    "brand": "INVITAL",
+    "sample": 350,
+    "revision": 25,
+    "note": "Kubek Ø 11,5 cm. Rozgałęziony mech na korzenie i kamienie. Gęste kępy dają schronienie młodym krewetkom."
   }
 ];
 const catalogPhotoSources = {
@@ -2713,7 +2803,16 @@ const catalogPhotoSources = {
   "338": "https://www.superiorshrimpaquatics.com/products/blue-jelly-shrimp",
   "339": "https://www.duartefishfarm.com/product-page/black-rose-neocaridina",
   "340": "https://www.aquasabi.com/Aquael-Natural-Gravel-5-10-mm",
-  "341": "https://akwarystyczny.eu/Czarny-zwir-bazaltowy-3-5-mm-2-kg-dekoracyjne-podloze-do-akwarium-p1615"
+  "341": "https://akwarystyczny.eu/Czarny-zwir-bazaltowy-3-5-mm-2-kg-dekoracyjne-podloze-do-akwarium-p1615",
+  "342": "https://allegro.pl/produkt/invital-vesicularia-ferriei-weeping-moss-in-vitro-7-cm-e577a5ae-cd06-4c73-9ad6-8b339401ac31",
+  "343": "https://allegro.pl/produkt/mchy-i-watrobowce-cladophora-aegagropila-4-do-7-cm-c7315606-b128-4634-9984-d517da6ea2e1",
+  "344": "https://allegro.pl/produkt/invital-riccardia-chamedryfolia-in-vitro-7-cm-ea3cf26b-63eb-4ebe-853a-f613b1c190e5",
+  "345": "https://allegro.pl/produkt/invital-staurogyne-repens-in-vitro-7cm-093695ee-9ccb-4a4d-a6a3-efd1e0c44846",
+  "346": "https://www.invitalpet.hu/akvarium-novenyek/akvarium-mohak/christmas-moss-v-montagnei",
+  "347": "https://allegro.pl/produkt/invital-taxiphyllum-sp-flame-moss-in-vitro-oe-7-cm-fef7c0f2-937c-423d-9fec-bfade57d9acf",
+  "348": "https://allegro.pl/oferta/invital-taxiphyllum-sp-spiky-moss-in-vitro-7-cm-17117931532",
+  "349": "https://allegro.pl/produkt/invital-taxiphyllum-alternans-taiwan-moss-in-vitro-7-cm-c426831e-9f18-461c-bc19-5a0b8625aa01",
+  "350": "https://www.aquasabi.de/Vesicularia-dubyana-in-Vitro-XL"
 };
 const catalogProductLinks = {
   "290": "https://trzmiel.com.pl/akwarystyka-slodkowodna/aquael-leddy-slim-bt-14w-oswietlenie-led-460-czarne",
@@ -2746,7 +2845,9 @@ const catalogProductLinks = {
   "322": "https://trzmiel.com.pl/akwarystyka-slodkowodna/czarny-piasek-bazaltowy-2kg-podloze-do-akwarium-t8",
   "326": "https://trzmiel.com.pl/akwarystyka-slodkowodna/zolux-aquasand-nature-rzeczny-5kg-zwir-kwarcowy-do-akwarium",
   "327": "https://trzmiel.com.pl/akwarystyka-slodkowodna/dennerle-kristall-quarz-5kg-czarny-zwir-piasek-naturalny-do-akwarium",
-  "330": "https://trzmiel.com.pl/akwarystyka-slodkowodna/zolux-zwir-kwarcowy-5kg-do-akwarium"
+  "330": "https://trzmiel.com.pl/akwarystyka-slodkowodna/zolux-zwir-kwarcowy-5kg-do-akwarium",
+  "346": "https://allegro.pl/produkt/invital-vesicularia-montagnei-christmas-moss-in-vitro-oe-7-cm-05100f7d-4389-4196-8379-737247e02b78",
+  "350": "https://allegro.pl/produkt/invital-vesicularia-dubyana-singapore-tygiel-11-5-cm-da02bebe-07f6-4577-b566-13d50c45c232"
 };
 const equipmentLimits = {
   "Aquael OxyBoost AP-100 Plus": [0, 100, true],
