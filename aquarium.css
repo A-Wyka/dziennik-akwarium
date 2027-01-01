@@ -100,3 +100,9 @@ header .shell{display:grid;gap:1rem}
 .tank-removal .danger{border:1px solid #773947;background:#321f2a}
 .control.danger-confirm,.tank-removal .danger:enabled:hover{color:white;background:#ad2443}
 .control.danger-confirm:hover{background:#ca3151}
+
+#dashboard-params-grid button{cursor:pointer;touch-action:manipulation}
+#dashboard-params-grid button:hover{box-shadow:0 0 0 1px #5eead480}
+#dashboard-params-grid button[aria-pressed="true"]{box-shadow:0 0 0 2px #2dd4bf}
+#dashboard-params-grid button:focus-visible{outline:2px solid #e2f9ff;outline-offset:4px}
+#dashboard-trend{scroll-margin-block:1rem}
