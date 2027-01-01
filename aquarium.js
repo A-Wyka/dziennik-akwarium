@@ -289,11 +289,67 @@ function editTank(create,kit=null) {
     });
     inputs[0].before(browse);
   }
+  if (!create) {
+    const remove=control('Usuń akwarium',()=>confirmTankRemoval(tank),'danger');
+    remove.disabled=journal.tanks.length===1;
+    const footer=element('div',null,'tank-removal');
+    footer.append(remove);
+    if (remove.disabled) footer.append(element('p','W dzienniku musi zostać przynajmniej jedno akwarium.','muted'));
+    editForm.append(footer);
+  }
   inputs[2].oninput=update;
   update();
 }
 byId('new-tank').onclick=()=>editTank(true);
 byId('edit-tank').onclick=()=>editTank(false);
+
+function confirmTankRemoval(tank) {
+  if (!isOwner || publishing || tank!==appData || journal.tanks.length<=1) return;
+  const summary=element('p','Usuniesz to akwarium wraz z obsadą, roślinami, wyposażeniem i historią. Pozostałe akwaria i wspólna biblioteka zostaną zachowane.');
+  const counts=element('p',`Pomiary · ${tank.measurements.length}  |  Pielęgnacja · ${tank.maintenance.length}  |  Zdjęcia · ${tank.gallery.length}`,'muted');
+  const backup=control('Pobierz kopię dziennika (JSON)',exportDataJSON);
+  const warning=element('p','Po opublikowaniu zmian odtworzenie danych będzie wymagało kopii dziennika.','text-rose-300');
+  const name=field('confirmation','Aby potwierdzić, wpisz „'+tank.name+'”','','text',true);
+  name.querySelector('input').autocomplete='off';
+  dialogBox.close();
+  openEditor('Usunąć akwarium „'+tank.name+'”?',[summary,counts,backup,warning,name],values=>{
+    if (!isOwner || publishing || appData!==tank || !journal.tanks.includes(tank) || journal.tanks.length<=1)
+      throw Error('Nie można usunąć tego akwarium.');
+    if (values.confirmation!==tank.name.trim()) throw Error('Wpisz dokładną nazwę akwarium.');
+    journal.tanks=journal.tanks.filter(other=>other!==tank);
+    activateTank(journal.tanks[0]);
+    showToast('Usunięto akwarium z dziennika. Zmiana czeka na zapis.');
+  },'Potwierdź usunięcie');
+  editForm.querySelector('button[type=submit]').className='control danger-confirm';
+}
+
+function editMaintenance(item) {
+  if (!isOwner || publishing || !appData.maintenance.includes(item)) return;
+  const date=field('date','Data zabiegu',item.date,'date',true);
+  date.querySelector('input').max='9999-12-31';
+  const volume=field('liters','Podmiana wody (l)',item.liters ?? 0,'number',true);
+  const input=volume.querySelector('input');
+  input.min='0';
+  if (appData.net) input.max=appData.net;
+  const notes=element('label','Uwagi / obserwacje','field');
+  const text=element('textarea',null,'a-input');
+  text.name='notes';
+  text.rows=4;
+  text.value=item.notes || '';
+  notes.append(text);
+  openEditor('Edytuj wpis pielęgnacji',[
+    group(date,volume),element('p','Wpisz 0 l, jeśli zabieg nie obejmował podmiany wody.','muted'),
+    field('supplements','Podane preparaty / nawozy',item.supplements),notes
+  ],values=>{
+    if (publishing || !appData.maintenance.includes(item)) throw Error('Otwórz wpis ponownie.');
+    const liters=Number(values.liters);
+    if (!Number.isFinite(liters) || liters<0 || (appData.net && liters>appData.net))
+      throw Error('Sprawdź ilość podmienionej wody.');
+    Object.assign(item,{date:values.date,liters,supplements:values.supplements,notes:values.notes});
+    renderSchedule();
+    showToast('Zaktualizowano wpis pielęgnacji.');
+  },'Zapisz zmiany');
+}
 
 function renderSchedule() {
   const last=getSortedMaintenance().find(m=>Number(m.liters)>0);
@@ -563,7 +619,7 @@ function filterMenu(id,entries,caption) {
 }
 function renderLibrary() {
   const kind=byId('kind').value;
-  const simplify = v => v.toLowerCase().replaceAll('spacegrid','scapegrid').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('ł','l').replaceAll('×','x').replace(/[^a-z0-9]/g,'');
+  const simplify = v => v.toLowerCase().replaceAll('spacegrid','scapegrid').replaceAll('vellisneria','vallisneria').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('ł','l').replaceAll('×','x').replace(/[^a-z0-9]/g,'');
   const terms=byId('find').value.trim().split(/\s+/).map(simplify);
   const equipment=kind==='equipment';
   byId('volume-wrap').hidden=!equipment;

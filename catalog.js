@@ -2727,6 +2727,132 @@ const aquariumPresets = [
     "sample": 350,
     "revision": 25,
     "note": "Kubek Ø 11,5 cm. Rozgałęziony mech na korzenie i kamienie. Gęste kępy dają schronienie młodym krewetkom."
+  },
+  {
+    "kind": "livestock",
+    "group": "Krewetka",
+    "name": "Krewetka Orange Sunkist",
+    "latinName": "Caridina cf. propinqua „Orange”",
+    "sample": 351,
+    "revision": 27,
+    "note": "Pomarańczowa krewetka o częściowo przezroczystym pancerzu. Dorasta do ok. 2–3 cm. Chętnie korzysta z kryjówek wśród mchów i korzeni."
+  },
+  {
+    "kind": "livestock",
+    "group": "Krewetka",
+    "name": "Krewetka kardynalska z Sulawesi",
+    "latinName": "Caridina dennerli",
+    "sample": 352,
+    "revision": 27,
+    "note": "Cardinal Shrimp. Czerwone ciało w jasne kropki i białe przednie odnóża. Pochodzi z jeziora Matano na Sulawesi."
+  },
+  {
+    "kind": "livestock",
+    "group": "Krewetka",
+    "name": "Krewetka czerwononosa Pinokio",
+    "latinName": "Caridina gracilirostris",
+    "sample": 353,
+    "revision": 27,
+    "note": "Red Nose, Red Rhino. Smukła, niemal przezroczysta krewetka z długim, czerwonym wyrostkiem na głowie."
+  },
+  {
+    "kind": "livestock",
+    "group": "Krewetka",
+    "name": "Krewetka filtrująca bambusowa",
+    "latinName": "Atyopsis moluccensis",
+    "sample": 354,
+    "revision": 27,
+    "note": "Bamboo Shrimp. Rozkłada wachlarze na przednich odnóżach i wychwytuje z nurtu drobiny pokarmu."
+  },
+  {
+    "kind": "livestock",
+    "group": "Krewetka",
+    "name": "Krewetka filtrująca gabońska",
+    "latinName": "Atya gabonensis",
+    "sample": 355,
+    "revision": 27,
+    "note": "Vampire Shrimp. Masywna krewetka o silnych odnóżach, często niebieskoszara. Żeruje w przepływającej wodzie."
+  },
+  {
+    "kind": "livestock",
+    "group": "Ślimak",
+    "name": "Ślimak króliczy Orange Rabbit",
+    "latinName": "Tylomelania sp. „Orange”",
+    "sample": 356,
+    "revision": 27,
+    "note": "Pomarańczowe ciało i długie czułki kontrastują z ciemną, stożkowatą muszlą."
+  },
+  {
+    "kind": "livestock",
+    "group": "Ślimak",
+    "name": "Ślimak jeż Pagoda",
+    "latinName": "Brotia pagodula",
+    "sample": 357,
+    "revision": 27,
+    "note": "Na kolejnych skrętach muszli widać rzędy kolców. Oglądana z boku przypomina wielopiętrową pagodę."
+  },
+  {
+    "kind": "livestock",
+    "group": "Ślimak",
+    "name": "Ślimak Black Devil",
+    "latinName": "Faunus ater",
+    "sample": 358,
+    "revision": 27,
+    "note": "Długa, gładka muszla zwęża się ku końcowi. Jej kolor przechodzi od ciemnego brązu do czerni."
+  },
+  {
+    "kind": "livestock",
+    "group": "Ślimak",
+    "name": "Ślimak porcelanowy",
+    "latinName": "Septaria porcellana",
+    "sample": 359,
+    "revision": 27,
+    "note": "Płaska, owalna muszla przypomina połówkę muszli małża. Ślimak przywiera do kamieni i szyb, z których zeskrobuje naloty."
+  },
+  {
+    "kind": "livestock",
+    "group": "Ślimak",
+    "name": "Zatoczek różowy",
+    "latinName": "Planorbella duryi",
+    "sample": 360,
+    "revision": 27,
+    "note": "Pink Ramshorn. Jasnoróżowa muszla zwija się w płaską spiralę. W akwarium słodkowodnym może szybko się rozmnażać."
+  },
+  {
+    "kind": "plants",
+    "group": "Roślina",
+    "name": "Nurzaniec azjatycki Asiatica",
+    "latinName": "Vallisneria americana ‘Asiatica’",
+    "sample": 361,
+    "revision": 27,
+    "note": "W handlu także jako Vallisneria asiatica. Jasnozielone liście skręcają się jak korkociąg. Najlepiej widać je w grupie przy tylnej szybie."
+  },
+  {
+    "kind": "plants",
+    "group": "Roślina",
+    "name": "Nurzaniec wąskolistny Nana",
+    "latinName": "Vallisneria nana",
+    "sample": 362,
+    "revision": 27,
+    "note": "Wąskie, ciemnozielone liście przypominają źdźbła trawy. Tworzy delikatne tło za niższymi roślinami."
+  },
+  {
+    "kind": "plants",
+    "group": "Roślina",
+    "name": "Nurzaniec olbrzymi Gigantea",
+    "latinName": "Vallisneria australis ‘Gigantea’",
+    "sample": 363,
+    "revision": 27,
+    "note": "Znany również jako Vallisneria gigantea. Szerokie, długie liście układają się na powierzchni i mogą zacieniać niższe rośliny."
+  },
+  {
+    "kind": "plants",
+    "group": "Roślina",
+    "name": "Nurzaniec śrubowy Tiger",
+    "latinName": "Vallisneria spiralis ‘Tiger’",
+    "sample": 364,
+    "revision": 27,
+    "note": "Odmiana z krótkimi, ciemnymi prążkami na liściach. Rozrasta się przez rozłogi i tworzy gęste kępy."
   }
 ];
 const catalogPhotoSources = {
@@ -2812,7 +2938,21 @@ const catalogPhotoSources = {
   "347": "https://allegro.pl/produkt/invital-taxiphyllum-sp-flame-moss-in-vitro-oe-7-cm-fef7c0f2-937c-423d-9fec-bfade57d9acf",
   "348": "https://allegro.pl/oferta/invital-taxiphyllum-sp-spiky-moss-in-vitro-7-cm-17117931532",
   "349": "https://allegro.pl/produkt/invital-taxiphyllum-alternans-taiwan-moss-in-vitro-7-cm-c426831e-9f18-461c-bc19-5a0b8625aa01",
-  "350": "https://www.aquasabi.de/Vesicularia-dubyana-in-Vitro-XL"
+  "350": "https://www.aquasabi.de/Vesicularia-dubyana-in-Vitro-XL",
+  "351": "https://ndn.su/aquarium/orange-sunkist.htm",
+  "352": "https://aquatimo.de/blogs/news/zuchtbericht-caridina-dennerli-s-erfolgreiche-nachzucht-der-sulawesi-kardinalsgarnele",
+  "353": "https://www.garnelio.de/en/red-rhino-shrimp-caridina-gracilirostris",
+  "354": "https://aquaticmotiv.com/products/bamboo-shrimp-atyopsis-moluccensis",
+  "355": "https://sklep.roslinyakwariowe.pl/krewetki-akcesoria/krewetki/krewetka-filtrujaca-gabonska-atya-gabonensis-odbior-osobisty-p-48953.html",
+  "356": "https://www.aquaplante.fr/poissons-invertebres/poissons-eau-douce/81994-escargot-tylomelania-orange-rabbit-indonesie.html",
+  "357": "https://www.aquaplante.fr/poissons-invertebres/poissons-eau-douce/87483-brotia-pagodula-escargot-pagode-aquarium.html",
+  "358": "https://www.zierfische.de/teufelsdornschnecke-black-faunus-ater",
+  "359": "https://www.garnelio.de/en/green-mussel-snail-septaria-porcellana",
+  "360": "https://www.garnelio.de/en/pink-ramshorn-snail-planorbella-duryi-duryi",
+  "361": "https://aquaticarts.com/products/vallisneria-asiatica-bare-root",
+  "362": "https://www.liverpoolcreekaquariums.com.au/products/vallisneria-nana",
+  "363": "https://www.aquascaper.be/nl/vallisneria-australis-gigantea.html",
+  "364": "https://tropica.com/en/articles/vallisneria-spiralis-tiger/"
 };
 const catalogProductLinks = {
   "290": "https://trzmiel.com.pl/akwarystyka-slodkowodna/aquael-leddy-slim-bt-14w-oswietlenie-led-460-czarne",
@@ -2847,7 +2987,8 @@ const catalogProductLinks = {
   "327": "https://trzmiel.com.pl/akwarystyka-slodkowodna/dennerle-kristall-quarz-5kg-czarny-zwir-piasek-naturalny-do-akwarium",
   "330": "https://trzmiel.com.pl/akwarystyka-slodkowodna/zolux-zwir-kwarcowy-5kg-do-akwarium",
   "346": "https://allegro.pl/produkt/invital-vesicularia-montagnei-christmas-moss-in-vitro-oe-7-cm-05100f7d-4389-4196-8379-737247e02b78",
-  "350": "https://allegro.pl/produkt/invital-vesicularia-dubyana-singapore-tygiel-11-5-cm-da02bebe-07f6-4577-b566-13d50c45c232"
+  "350": "https://allegro.pl/produkt/invital-vesicularia-dubyana-singapore-tygiel-11-5-cm-da02bebe-07f6-4577-b566-13d50c45c232",
+  "351": "https://hodowla-krewetek.pl/sklep/krewetki/inne/caridina-cf-propinqua-orange/"
 };
 const equipmentLimits = {
   "Aquael OxyBoost AP-100 Plus": [0, 100, true],

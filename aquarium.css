@@ -91,3 +91,12 @@ header .shell{display:grid;gap:1rem}
 #measurements-tbody td.reading-cell{padding:0}
 .reading-edit{display:block;width:100%;padding:.75rem .625rem;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-height:44px;border-radius:.35rem}
 .reading-edit:hover,.reading-edit:focus-visible{background:#14b8a624;outline:1px solid #2dd4bf;outline-offset:-2px}
+
+#dashboard-chart-param,#params-chart-select{max-width:100%;min-width:0}
+.chart-empty{display:grid;place-items:center;text-align:center;height:100%;background:#102331;border-radius:.85rem}
+.maintenance-actions{flex-shrink:0;gap:.45rem}
+.maintenance-actions .control{font-size:.83rem;padding:.48rem .7rem}
+.tank-removal{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;border-top:1px solid #284151;padding-top:1rem}
+.tank-removal .danger{border:1px solid #773947;background:#321f2a}
+.control.danger-confirm,.tank-removal .danger:enabled:hover{color:white;background:#ad2443}
+.control.danger-confirm:hover{background:#ca3151}

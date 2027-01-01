@@ -104,7 +104,7 @@ body.viewer .species-add {display:none}
   .species-label {flex-basis:9rem}
 }
 </style>
-<link rel="stylesheet" href="./aquarium.css?v=2.5.6">
+<link rel="stylesheet" href="./aquarium.css?v=2.6.0">
 </head>
 <body class="bg-abyss-950 text-slate-100 font-sans antialiased min-h-screen flex flex-col selection:bg-aqua-500 selection:text-abyss-950">
 
@@ -203,7 +203,7 @@ body.viewer .species-add {display:none}
       <div class="bg-abyss-900/90 border border-abyss-700 rounded-2xl p-5 shadow-lg">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
           <div>
-            <h2 class="text-lg font-semibold text-white">Ostatni pomiar parametrów wody</h2>
+            <h2 class="text-lg font-semibold text-white">Ostatnie wyniki pomiarów wody</h2>
             <p id="dashboard-last-test-meta" class="text-xs text-slate-400">Data pomiaru: —</p>
           </div>
           <div class="flex items-center gap-3 text-xs">
@@ -213,7 +213,7 @@ body.viewer .species-add {display:none}
           </div>
         </div>
 
-        <div id="dashboard-params-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
+        <div id="dashboard-params-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-7 gap-3">
           <!-- Kafelki generowane dynamicznie przez JS -->
         </div>
       </div>
@@ -225,22 +225,11 @@ body.viewer .species-add {display:none}
             <h2 class="text-base font-semibold text-white">Trend wybranego parametru w czasie</h2>
             <p class="text-xs text-slate-400">Przełącz parametr, aby przeanalizować stabilność zbiornika</p>
           </div>
-          <select id="dashboard-chart-param" onchange="renderDashboardChart()" class="bg-abyss-800 border border-abyss-700 text-slate-100 text-sm rounded-xl px-3 py-2 focus:outline-none focus:border-aqua-500">
-            <option value="no3">NO₃ (Azotany mg/l)</option>
-            <option value="po4">PO₄ (Fosforany mg/l)</option>
-            <option value="k">K (Potas mg/l)</option>
-            <option value="mg">Mg (Magnez mg/l)</option>
-            <option value="fe">Fe (Żelazo mg/l)</option>
-            <option value="ph">pH (Odczyn)</option>
-            <option value="temp">Temperatura (°C)</option>
-            <option value="no2">NO₂ (Azotyny mg/l)</option>
-            <option value="nh4">NH₄ (Amoniak mg/l)</option>
-            <option value="kh">KH (Twardość węglanowa)</option>
-            <option value="gh">GH (Twardość ogólna)</option>
-          </select>
+          <select id="dashboard-chart-param" onchange="renderDashboardChart()" class="bg-abyss-800 border border-abyss-700 text-slate-100 text-sm rounded-xl px-3 py-2 focus:outline-none focus:border-aqua-500" aria-label="Parametr na pulpicie"></select>
         </div>
         <div class="h-60 w-full">
           <canvas id="dashboardChart"></canvas>
+          <p hidden id="dashboardChart-empty" role="status" class="chart-empty muted"></p>
         </div>
       </div>
     </section>
@@ -276,31 +265,31 @@ body.viewer .species-add {display:none}
           <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-3 pt-2">
             <div>
               <label class="block text-xs text-slate-400 mb-1">Temp (°C)</label>
-              <input type="number" step="0.1" id="input-temp" placeholder="24.0" class="w-full bg-abyss-800 border border-abyss-700 rounded-xl px-3 py-2 text-sm text-white focus:border-aqua-500 focus:outline-none" />
+              <input type="number" step="any" min="0" id="input-temp" placeholder="24.0" class="w-full bg-abyss-800 border border-abyss-700 rounded-xl px-3 py-2 text-sm text-white focus:border-aqua-500 focus:outline-none" />
             </div>
             <div>
               <label class="block text-xs text-slate-400 mb-1">pH</label>
-              <input type="number" step="0.05" id="input-ph" placeholder="7.2" class="w-full bg-abyss-800 border border-abyss-700 rounded-xl px-3 py-2 text-sm text-white focus:border-aqua-500 focus:outline-none" />
+              <input type="number" step="any" min="0" max="14" id="input-ph" placeholder="7.2" class="w-full bg-abyss-800 border border-abyss-700 rounded-xl px-3 py-2 text-sm text-white focus:border-aqua-500 focus:outline-none" />
             </div>
             <div>
               <label class="block text-xs text-slate-400 mb-1">KH (°n)</label>
-              <input type="number" step="0.5" id="input-kh" placeholder="8" class="w-full bg-abyss-800 border border-abyss-700 rounded-xl px-3 py-2 text-sm text-white focus:border-aqua-500 focus:outline-none" />
+              <input type="number" step="any" min="0" id="input-kh" placeholder="8" class="w-full bg-abyss-800 border border-abyss-700 rounded-xl px-3 py-2 text-sm text-white focus:border-aqua-500 focus:outline-none" />
             </div>
             <div>
               <label class="block text-xs text-slate-400 mb-1">GH (°n)</label>
-              <input type="number" step="0.5" id="input-gh" placeholder="9" class="w-full bg-abyss-800 border border-abyss-700 rounded-xl px-3 py-2 text-sm text-white focus:border-aqua-500 focus:outline-none" />
+              <input type="number" step="any" min="0" id="input-gh" placeholder="9" class="w-full bg-abyss-800 border border-abyss-700 rounded-xl px-3 py-2 text-sm text-white focus:border-aqua-500 focus:outline-none" />
             </div>
             <div>
               <label class="block text-xs text-slate-400 mb-1">NH₄ (mg/l)</label>
-              <input type="number" step="0.01" id="input-nh4" placeholder="0.05" class="w-full bg-abyss-800 border border-abyss-700 rounded-xl px-3 py-2 text-sm text-white focus:border-aqua-500 focus:outline-none" />
+              <input type="number" step="any" min="0" id="input-nh4" placeholder="0.05" class="w-full bg-abyss-800 border border-abyss-700 rounded-xl px-3 py-2 text-sm text-white focus:border-aqua-500 focus:outline-none" />
             </div>
             <div>
               <label class="block text-xs text-slate-400 mb-1">NO₂ (mg/l)</label>
-              <input type="number" step="0.01" id="input-no2" placeholder="0.01" class="w-full bg-abyss-800 border border-abyss-700 rounded-xl px-3 py-2 text-sm text-white focus:border-aqua-500 focus:outline-none" />
+              <input type="number" step="any" min="0" id="input-no2" placeholder="0.01" class="w-full bg-abyss-800 border border-abyss-700 rounded-xl px-3 py-2 text-sm text-white focus:border-aqua-500 focus:outline-none" />
             </div>
             <div>
               <label class="block text-xs text-slate-400 mb-1">NO₃ (mg/l)</label>
-              <input type="number" step="0.5" id="input-no3" placeholder="10" class="w-full bg-abyss-800 border border-abyss-700 rounded-xl px-3 py-2 text-sm text-white focus:border-aqua-500 focus:outline-none" />
+              <input type="number" step="any" min="0" id="input-no3" placeholder="10" class="w-full bg-abyss-800 border border-abyss-700 rounded-xl px-3 py-2 text-sm text-white focus:border-aqua-500 focus:outline-none" />
             </div>
           </div>
 
@@ -308,31 +297,31 @@ body.viewer .species-add {display:none}
           <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-3">
             <div>
               <label class="block text-xs text-slate-400 mb-1">PO₄ (mg/l)</label>
-              <input type="number" step="0.05" id="input-po4" placeholder="0.5" class="w-full bg-abyss-800 border border-abyss-700 rounded-xl px-3 py-2 text-sm text-white focus:border-aqua-500 focus:outline-none" />
+              <input type="number" step="any" min="0" id="input-po4" placeholder="0.5" class="w-full bg-abyss-800 border border-abyss-700 rounded-xl px-3 py-2 text-sm text-white focus:border-aqua-500 focus:outline-none" />
             </div>
             <div>
               <label class="block text-xs text-slate-400 mb-1">Fe (mg/l)</label>
-              <input type="number" step="0.05" id="input-fe" placeholder="0.1" class="w-full bg-abyss-800 border border-abyss-700 rounded-xl px-3 py-2 text-sm text-white focus:border-aqua-500 focus:outline-none" />
+              <input type="number" step="any" min="0" id="input-fe" placeholder="0.1" class="w-full bg-abyss-800 border border-abyss-700 rounded-xl px-3 py-2 text-sm text-white focus:border-aqua-500 focus:outline-none" />
             </div>
             <div>
               <label class="block text-xs text-slate-400 mb-1">K (mg/l)</label>
-              <input type="number" step="1" id="input-k" placeholder="15" class="w-full bg-abyss-800 border border-abyss-700 rounded-xl px-3 py-2 text-sm text-white focus:border-aqua-500 focus:outline-none" />
+              <input type="number" step="any" min="0" id="input-k" placeholder="15" class="w-full bg-abyss-800 border border-abyss-700 rounded-xl px-3 py-2 text-sm text-white focus:border-aqua-500 focus:outline-none" />
             </div>
             <div>
               <label class="block text-xs text-slate-400 mb-1">Mg (mg/l)</label>
-              <input type="number" step="1" id="input-mg" placeholder="8" class="w-full bg-abyss-800 border border-abyss-700 rounded-xl px-3 py-2 text-sm text-white focus:border-aqua-500 focus:outline-none" />
+              <input type="number" step="any" min="0" id="input-mg" placeholder="8" class="w-full bg-abyss-800 border border-abyss-700 rounded-xl px-3 py-2 text-sm text-white focus:border-aqua-500 focus:outline-none" />
             </div>
             <div>
               <label class="block text-xs text-slate-400 mb-1">O₂ (mg/l)</label>
-              <input type="number" step="0.5" id="input-o2" placeholder="8" class="w-full bg-abyss-800 border border-abyss-700 rounded-xl px-3 py-2 text-sm text-white focus:border-aqua-500 focus:outline-none" />
+              <input type="number" step="any" min="0" id="input-o2" placeholder="8" class="w-full bg-abyss-800 border border-abyss-700 rounded-xl px-3 py-2 text-sm text-white focus:border-aqua-500 focus:outline-none" />
             </div>
             <div>
               <label class="block text-xs text-slate-400 mb-1">Cu (mg/l)</label>
-              <input type="number" step="0.01" id="input-cu" placeholder="0.0" class="w-full bg-abyss-800 border border-abyss-700 rounded-xl px-3 py-2 text-sm text-white focus:border-aqua-500 focus:outline-none" />
+              <input type="number" step="any" min="0" id="input-cu" placeholder="0.0" class="w-full bg-abyss-800 border border-abyss-700 rounded-xl px-3 py-2 text-sm text-white focus:border-aqua-500 focus:outline-none" />
             </div>
             <div>
               <label class="block text-xs text-slate-400 mb-1">SiO₂ (mg/l)</label>
-              <input type="number" step="0.1" id="input-sio2" placeholder="0.4" class="w-full bg-abyss-800 border border-abyss-700 rounded-xl px-3 py-2 text-sm text-white focus:border-aqua-500 focus:outline-none" />
+              <input type="number" step="any" min="0" id="input-sio2" placeholder="0.4" class="w-full bg-abyss-800 border border-abyss-700 rounded-xl px-3 py-2 text-sm text-white focus:border-aqua-500 focus:outline-none" />
             </div>
           </div>
 
@@ -351,24 +340,11 @@ body.viewer .species-add {display:none}
             <h3 class="text-base font-semibold text-white">Wykres zmian parametru</h3>
             <p class="text-xs text-slate-400">Wybierz parametr z listy, aby zobaczyć przebieg w czasie</p>
           </div>
-          <select id="params-chart-select" onchange="renderParamsChart()" class="bg-abyss-800 border border-abyss-700 text-slate-100 text-sm rounded-xl px-3 py-2 focus:outline-none focus:border-aqua-500">
-            <option value="no3">NO₃ (Azotany mg/l)</option>
-            <option value="po4">PO₄ (Fosforany mg/l)</option>
-            <option value="k">K (Potas mg/l)</option>
-            <option value="mg">Mg (Magnez mg/l)</option>
-            <option value="fe">Fe (Żelazo mg/l)</option>
-            <option value="ph">pH (Odczyn)</option>
-            <option value="temp">Temperatura (°C)</option>
-            <option value="no2">NO₂ (Azotyny mg/l)</option>
-            <option value="nh4">NH₄ (Amoniak mg/l)</option>
-            <option value="kh">KH (Twardość węglanowa)</option>
-            <option value="gh">GH (Twardość ogólna)</option>
-            <option value="o2">O₂ (Tlen mg/l)</option>
-            <option value="sio2">SiO₂ (Krzemiany mg/l)</option>
-          </select>
+          <select id="params-chart-select" onchange="renderParamsChart()" class="bg-abyss-800 border border-abyss-700 text-slate-100 text-sm rounded-xl px-3 py-2 focus:outline-none focus:border-aqua-500" aria-label="Parametr w pomiarach"></select>
         </div>
         <div class="h-64 w-full">
           <canvas id="paramsChart"></canvas>
+          <p hidden id="paramsChart-empty" role="status" class="chart-empty muted"></p>
         </div>
       </div>
 
@@ -614,7 +590,19 @@ body.viewer .species-add {display:none}
       sio2: { label: 'Krzemiany', short: 'SiO₂', unit: 'mg/l', evaluate: (v) => v <= 1.0 ? 'ok' : (v <= 2.0 ? 'warn' : 'bad'), ideal: '< 1.0 mg/l' }
     };
 
-    const DASHBOARD_KEYS = ['temp', 'ph', 'kh', 'gh', 'nh4', 'no2', 'no3', 'po4', 'fe', 'k', 'mg', 'o2'];
+    const PARAM_KEYS = Object.keys(PARAM_META);
+    const hasReading = value => (typeof value === 'number' || typeof value === 'string') &&
+      String(value).trim() !== '' && Number.isFinite(Number(value));
+
+    for (const id of ['dashboard-chart-param','params-chart-select']) {
+      const menu = document.getElementById(id);
+      for (const key of PARAM_KEYS) {
+        const {short,label,unit} = PARAM_META[key];
+        const description = key==='temp' ? label : key==='ph' ? 'pH (odczyn)' : short+' · '+label;
+        menu.add(new Option(description+(unit ? ' ('+unit+')' : ''),key));
+      }
+      menu.value='no3';
+    }
 
     // Domyślne dane startowe dopasowane dokładnie do Twojego zbiornika
     function getDefaultData() {
@@ -775,55 +763,48 @@ body.viewer .species-add {display:none}
       renderSchedule();
       renderSpecs();
       drawStock();
-      // 3. Kafelki ostatnich parametrów
       const sorted = getSortedMeasurements();
-      const latest = sorted[0] || null;
+      const latest = sorted[0];
       const metaEl = document.getElementById('dashboard-last-test-meta');
       const gridEl = document.getElementById('dashboard-params-grid');
+      metaEl.textContent = latest ? 'Ostatni wpis · '+latest.date+(latest.note ? ' · '+latest.note : '') :
+        'Brak wyników. Dodaj pierwszy pomiar w zakładce „Pomiary”.';
+      gridEl.innerHTML = PARAM_KEYS.map(key => {
+        const meta = PARAM_META[key];
+        const reading = sorted.find(row=>hasReading(row[key]));
+        const val = reading?.[key];
+        const status = reading ? meta.evaluate(Number(val)) : 'none';
 
-      if (!latest) {
-        metaEl.textContent = 'Brak zapisanych pomiarów.';
-        gridEl.innerHTML = '<p class="col-span-full text-sm text-slate-400">Dodaj pierwszy pomiar w zakładce „Parametry Wody”.</p>';
-      } else {
-        metaEl.textContent = `Data pomiaru: ${latest.date}${latest.note ? ' • ' + latest.note : ''}`;
-        gridEl.innerHTML = DASHBOARD_KEYS.map(key => {
-          const meta = PARAM_META[key];
-          const val = latest[key];
-          const hasVal = val !== null && val !== undefined && val !== '';
-          let status = 'none';
-          if (hasVal) status = meta.evaluate(Number(val));
+        const borderClass = status === 'ok'
+          ? 'border-emerald-500/40 bg-emerald-950/20'
+          : status === 'warn'
+            ? 'border-amber-500/50 bg-amber-950/25'
+            : status === 'bad'
+              ? 'border-rose-500/60 bg-rose-950/30'
+              : 'border-abyss-700/80 bg-abyss-800/50';
 
-          const borderClass = status === 'ok'
-            ? 'border-emerald-500/40 bg-emerald-950/20'
-            : status === 'warn'
-              ? 'border-amber-500/50 bg-amber-950/25'
-              : status === 'bad'
-                ? 'border-rose-500/60 bg-rose-950/30'
-                : 'border-abyss-700/80 bg-abyss-800/50';
+        const dotClass = status === 'ok'
+          ? 'bg-emerald-400'
+          : status === 'warn'
+            ? 'bg-amber-400'
+            : status === 'bad'
+              ? 'bg-rose-400'
+              : 'bg-slate-600';
 
-          const dotClass = status === 'ok'
-            ? 'bg-emerald-400'
-            : status === 'warn'
-              ? 'bg-amber-400'
-              : status === 'bad'
-                ? 'bg-rose-400'
-                : 'bg-slate-600';
-
-          return `
-            <div class="rounded-xl border p-3.5 transition ${borderClass}">
-              <div class="flex items-center justify-between mb-1">
-                <span class="text-xs font-semibold text-slate-300">${meta.short}</span>
-                <span class="w-2 h-2 rounded-full ${dotClass}" title="Norma: ${meta.ideal}"></span>
-              </div>
-              <div class="text-lg sm:text-xl font-bold text-white">
-                ${hasVal ? escapeText(val) : '—'} <span class="text-xs font-normal text-slate-400">${hasVal ? meta.unit : ''}</span>
-              </div>
-              <div class="text-[11px] text-slate-400 mt-1 truncate">Cel: ${meta.ideal}</div>
+        return `
+          <div class="rounded-xl border p-3.5 transition ${borderClass}">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-xs font-semibold text-slate-300">${meta.short}</span>
+              <span class="w-2 h-2 rounded-full ${dotClass}" title="Norma: ${meta.ideal}"></span>
             </div>
-          `;
-        }).join('');
-      }
-
+            <div class="text-lg sm:text-xl font-bold text-white">
+              ${reading ? escapeText(val) : '—'} <span class="text-xs font-normal text-slate-400">${reading ? meta.unit : ''}</span>
+            </div>
+            <div class="text-[11px] text-slate-400 mt-1">Cel · ${escapeText(meta.ideal)}</div>
+            <div class="text-[11px] mt-1 ${reading && reading !== latest ? 'text-slate-200' : 'text-slate-400'}">${reading ? escapeText(reading.date) : 'Brak pomiaru'}</div>
+          </div>
+        `;
+      }).join('');
       renderDashboardChart();
     }
 
@@ -833,21 +814,25 @@ body.viewer .species-add {display:none}
       if (!ctx || !window.Chart) return null;
       if (existingChart) existingChart.destroy();
 
-      const chronological = [...appData.measurements]
-        .filter(m => m[paramKey] !== null && m[paramKey] !== undefined && m[paramKey] !== '')
-        .sort((a, b) => a.date.localeCompare(b.date) || a.id - b.id);
-
+      const chronological = getSortedMeasurements().reverse().filter(row=>hasReading(row[paramKey]));
       const meta = PARAM_META[paramKey];
+      const empty = document.getElementById(canvasId+'-empty');
+      empty.hidden = chronological.length > 0;
+      ctx.hidden = !empty.hidden;
+      if (!chronological.length) {
+        empty.textContent = 'Brak pomiarów dla tego parametru ('+meta.short+').';
+        return null;
+      }
       const labels = chronological.map(m => m.date);
       const dataPoints = chronological.map(m => Number(m[paramKey]));
 
       return new Chart(ctx, {
         type: 'line',
         data: {
-          labels: labels.length ? labels : ['Brak danych'],
+          labels,
           datasets: [{
-            label: `${meta.label} (${meta.unit || meta.short})`,
-            data: dataPoints.length ? dataPoints : [0],
+            label: meta.label + (meta.unit ? ' ('+meta.unit+')' : ''),
+            data: dataPoints,
             borderColor: '#2dd4bf',
             backgroundColor: 'rgba(45, 212, 191, 0.15)',
             borderWidth: 2.5,
@@ -912,14 +897,14 @@ body.viewer .species-add {display:none}
         showToast('Brak wcześniejszych pomiarów do podpowiedzi.', 'error');
         return;
       }
-      const last = sorted[0];
-      Object.keys(PARAM_META).forEach(key => {
+      const last=sorted[0];
+      PARAM_KEYS.forEach(key => {
         const el = document.getElementById(`input-${key}`);
-        if (el && last[key] !== null && last[key] !== undefined) {
+        if (el && hasReading(last[key]) && el.value==='') {
           el.value = last[key];
         }
       });
-      showToast('Wczytano wartości z ostatniego pomiaru – zaktualizuj zmienione wyniki.');
+      showToast('Uzupełniono puste pola wynikami z ostatniego testu. Sprawdź wartości przed zapisaniem.');
     }
 
     function handleAddMeasurement(event) {
@@ -931,20 +916,7 @@ body.viewer .species-add {display:none}
         id: Date.now(),
         date,
         note: document.getElementById('input-note').value.trim(),
-        temp: parseOptionalNum('input-temp'),
-        ph: parseOptionalNum('input-ph'),
-        kh: parseOptionalNum('input-kh'),
-        gh: parseOptionalNum('input-gh'),
-        nh4: parseOptionalNum('input-nh4'),
-        no2: parseOptionalNum('input-no2'),
-        no3: parseOptionalNum('input-no3'),
-        po4: parseOptionalNum('input-po4'),
-        fe: parseOptionalNum('input-fe'),
-        k: parseOptionalNum('input-k'),
-        mg: parseOptionalNum('input-mg'),
-        o2: parseOptionalNum('input-o2'),
-        cu: parseOptionalNum('input-cu'),
-        sio2: parseOptionalNum('input-sio2')
+        ...Object.fromEntries(PARAM_KEYS.map(key=>[key,parseOptionalNum('input-'+key)]))
       };
 
       appData.measurements.push(entry);
@@ -952,7 +924,7 @@ body.viewer .species-add {display:none}
 
       // Czyszczenie pól liczbowych i notatki, data zostaje dzisiejsza
       document.getElementById('input-note').value = '';
-      Object.keys(PARAM_META).forEach(key => {
+      PARAM_KEYS.forEach(key => {
         const el = document.getElementById(`input-${key}`);
         if (el) el.value = '';
       });
@@ -986,7 +958,7 @@ body.viewer .species-add {display:none}
     }
 
     function rowHasAlert(row) {
-      return Object.keys(PARAM_META).some(key => {
+      return PARAM_KEYS.some(key => {
         const v = row[key];
         if (v === null || v === undefined || v === '') return false;
         const status = PARAM_META[key].evaluate(Number(v));
@@ -1015,7 +987,7 @@ body.viewer .species-add {display:none}
         return;
       }
 
-      const cols = ['temp', 'ph', 'kh', 'gh', 'nh4', 'no2', 'no3', 'po4', 'fe', 'k', 'mg', 'o2', 'cu', 'sio2'];
+      const cols = PARAM_KEYS;
       tbody.innerHTML = rows.map(row => `
         <tr class="hover:bg-abyss-800/60 transition">
           <td class="py-2.5 px-3 font-medium text-aqua-400">${escapeText(row.date)}</td>
@@ -1300,6 +1272,7 @@ body.viewer .species-add {display:none}
     // ==================== DZIENNIK PODMIAN I PIELĘGNACJI ====================
     function handleAddMaintenance(event) {
       event.preventDefault();
+      if (!isOwner || publishing) return;
       const date = document.getElementById('maint-date').value;
       const liters = parseFloat(document.getElementById('maint-liters').value) || 0;
       const supplements = document.getElementById('maint-supplements').value.trim();
@@ -1321,9 +1294,11 @@ body.viewer .species-add {display:none}
       showToast('Zapisano wpis w dzienniku pielęgnacji!');
     }
 
-    function deleteMaintenance(id) {
+    function deleteMaintenance(item) {
+      if (!isOwner || publishing) return;
       openConfirmModal('Usuń wpis', 'Czy na pewno chcesz usunąć ten wpis z dziennika podmian?', () => {
-        appData.maintenance = appData.maintenance.filter(m => m.id !== id);
+        if (!isOwner || publishing || !appData.maintenance.includes(item)) return;
+        appData.maintenance = appData.maintenance.filter(m => m !== item);
         saveData();
         renderMaintenanceList();
         renderDashboard();
@@ -1351,13 +1326,16 @@ body.viewer .species-add {display:none}
               }
             </div>
             ${item.supplements ? `<div class="text-xs text-emerald-300 font-medium">Preparaty: ${escapeText(item.supplements)}</div>` : ''}
-            ${item.notes ? `<div class="text-xs sm:text-sm text-slate-300">${escapeText(item.notes)}</div>` : ''}
+            ${item.notes ? `<div class="text-xs sm:text-sm text-slate-300 whitespace-pre-line">${escapeText(item.notes)}</div>` : ''}
           </div>
-          <button onclick="deleteMaintenance(${item.id})" class="self-end sm:self-center text-slate-400 hover:text-rose-400 px-2.5 py-1.5 rounded-lg hover:bg-rose-950/40 transition text-xs" title="Usuń wpis">
-            🗑️ Usuń
-          </button>
+          <div class="actions owner maintenance-actions"></div>
         </div>
       `).join('');
+      if (isOwner) items.forEach((item,index)=>{
+        container.children[index].querySelector('.maintenance-actions').append(
+          control('Edytuj',()=>editMaintenance(item)),
+          control('Usuń',()=>deleteMaintenance(item),'danger'));
+      });
     }
 
     // ==================== EKSPORT / IMPORT / RESET ====================
@@ -1395,10 +1373,10 @@ body.viewer .species-add {display:none}
     }
   </script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="./catalog.js?v=2.5.6"></script>
-  <script src="./model.js?v=2.5.6"></script>
-  <script src="./guides.js?v=2.5.6"></script>
-  <script src="./aquarium.js?v=2.5.6"></script>
-  <script src="./cloud.js?v=2.5.6"></script>
+  <script src="./catalog.js?v=2.6.0"></script>
+  <script src="./model.js?v=2.6.0"></script>
+  <script src="./guides.js?v=2.6.0"></script>
+  <script src="./aquarium.js?v=2.6.0"></script>
+  <script src="./cloud.js?v=2.6.0"></script>
 </body>
 </html>

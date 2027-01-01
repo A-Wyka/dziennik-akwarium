@@ -89,7 +89,7 @@ function technicalSpecs(tank) {
   });
 }
 
-const catalogRevision = 26;
+const catalogRevision = 27;
 function addCatalogUpdate(book) {
   for (const tank of book.tanks) {
     tank.materials ??= [];
